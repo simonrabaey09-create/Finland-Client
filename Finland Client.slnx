@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="whitelist.json" />
+  </Folder>
+  <Project Path="Finland Client.csproj" />
+</Solution>

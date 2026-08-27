@@ -1,0 +1,169 @@
+﻿<Window x:Class="Finland_Client.ProfileNameWindow"
+     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+     Title="Create Profile"
+     Width="440"
+     Height="270"
+     WindowStartupLocation="CenterOwner"
+     ResizeMode="NoResize"
+     WindowStyle="None"
+     AllowsTransparency="True"
+     Background="Transparent"
+     ShowInTaskbar="False">
+
+    
+    <Border
+    Margin="8"
+    CornerRadius="20"
+    Background="#E60A2033"
+    BorderBrush="#256EA0"
+    BorderThickness="1">
+
+        <Border.Effect>
+            <DropShadowEffect
+            BlurRadius="25"
+            ShadowDepth="0"
+            Opacity="0.6"/>
+        </Border.Effect>
+
+        <Grid Margin="25">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- TITLE -->
+
+            <TextBlock
+            Grid.Row="0"
+            Text="CREATE PROFILE"
+            Foreground="White"
+            FontSize="21"
+            FontWeight="Bold"
+            HorizontalAlignment="Center"
+            Margin="0,5,0,8"/>
+
+            <!-- DESCRIPTION -->
+
+            <TextBlock
+            Grid.Row="1"
+            Text="Create a separate Minecraft profile"
+            Foreground="#79B8D8"
+            FontSize="12"
+            HorizontalAlignment="Center"
+            Margin="0,0,0,18"/>
+
+            <!-- PROFILE NAME -->
+
+            <TextBox
+            x:Name="ProfileNameTextBox"
+            Grid.Row="2"
+            Height="42"
+            Padding="13,8"
+            FontSize="13"
+            Foreground="White"
+            Background="#071B2B"
+            BorderBrush="#197FC0"
+            BorderThickness="1"
+            CaretBrush="White"
+            SelectionBrush="#197FC0"
+            SelectionOpacity="0.7"
+            VerticalContentAlignment="Center"
+            Text="">
+
+                <TextBox.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius"
+                            Value="10"/>
+                    </Style>
+                </TextBox.Resources>
+
+            </TextBox>
+
+            <!-- BUTTONS -->
+
+            <StackPanel
+            Grid.Row="4"
+            Orientation="Horizontal"
+            HorizontalAlignment="Right"
+            Margin="0,22,0,0">
+
+                <!-- CANCEL -->
+
+                <Button
+                x:Name="CancelButton"
+                Content="CANCEL"
+                Width="105"
+                Height="38"
+                Margin="0,0,10,0"
+                Click="CancelButton_Click"
+                Foreground="#B8D7E8"
+                Background="#102D40"
+                BorderBrush="#24536E"
+                BorderThickness="1"
+                FontWeight="SemiBold"
+                Cursor="Hand">
+
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10">
+
+                                <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+
+                </Button>
+
+                <!-- CREATE -->
+
+                <Button
+                x:Name="CreateButton"
+                Content="CREATE"
+                Width="105"
+                Height="38"
+                Click="CreateButton_Click"
+                Foreground="White"
+                Background="#147FBD"
+                BorderBrush="#2699DA"
+                BorderThickness="1"
+                FontWeight="Bold"
+                Cursor="Hand">
+
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10">
+
+                                <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+
+                </Button>
+
+            </StackPanel>
+
+        </Grid>
+
+    </Border>
+    
+
+</Window>
