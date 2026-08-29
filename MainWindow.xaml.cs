@@ -1,9 +1,10 @@
-﻿using CmlLib.Core;
-using CmlLib.Core.Auth;
+﻿using CmlLib.Core.Auth;
 using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 using CmlLib.Core.Version;
+using Finland_Client;
 using Microsoft.Win32;
+using CmlLib.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,11 +17,11 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
-using System.Windows.Input;
 using System.Windows.Threading;
 
 namespace Finland_Client
@@ -70,11 +71,16 @@ namespace Finland_Client
         private bool _isLaunchingMinecraft = false;
         private bool _isRefreshingMods = false;
 
+        private bool _isFullscreen = false;
+        private WindowState _previousWindowState;
+        private WindowStyle _previousWindowStyle;
+        private ResizeMode _previousResizeMode;
+
         // ============================================
         // MINECRAFT
         // ============================================
 
-        private const string MinecraftVersion = "1.21.11";
+        private string MinecraftVersion = "1.26.2";
 
         // ============================================
         // PERFORMANCE MODS
@@ -82,7 +88,6 @@ namespace Finland_Client
 
         private readonly string[] _optimizationProjects =
         {
-            "sodium",
             "lithium",
             "ferrite-core",
             "immediatelyfast",
@@ -93,7 +98,8 @@ namespace Finland_Client
             "noisiumforked",
             "krypton",
             "badoptimizations",
-            "dynamic-fps",
+            "starlight",
+            "vmp-fabric",
             "fabric-api"
         };
 
@@ -103,7 +109,11 @@ namespace Finland_Client
 
         public MainWindow()
         {
+         
+
             InitializeComponent();
+
+           
 
             // ========================================
             // PROFILE MANAGER
@@ -181,22 +191,181 @@ namespace Finland_Client
 
             Closed +=
                 MainWindow_Closed;
+        }
 
-            // ========================================
-            // SETTINGS EVENTS
-            // ========================================
+        // ============================================
+        // FULLSCREEN
+        // ============================================
 
-            SnowToggle.Checked +=
-                SnowToggle_Changed;
+        private void FullscreenButton_Click(
+    object sender,
+    RoutedEventArgs e)
+        {
+            if (!_isFullscreen)
+            {
+                _previousWindowState = WindowState;
+                _previousWindowStyle = WindowStyle;
+                _previousResizeMode = ResizeMode;
 
-            SnowToggle.Unchecked +=
-                SnowToggle_Changed;
+                _isFullscreen = true;
 
-            BackgroundToggle.Checked +=
-                BackgroundToggle_Changed;
+                WindowStyle = WindowStyle.None;
+                ResizeMode = ResizeMode.NoResize;
+                WindowState = WindowState.Maximized;
 
-            BackgroundToggle.Unchecked +=
-                BackgroundToggle_Changed;
+                Dispatcher.BeginInvoke(
+                    new Action(() =>
+                    {
+                        SnowCanvas?.UpdateSize();
+
+                        if (_snowEnabled)
+                        {
+                            SnowCanvas?.StartSnow();
+                            _lastSnowUpdate = DateTime.UtcNow;
+                        }
+
+                        UpdateCross();
+                    }),
+                    System.Windows.Threading.DispatcherPriority.Loaded);
+
+                FullscreenButton.Content = "⛶";
+                FullscreenButton.ToolTip = "Exit Fullscreen";
+            }
+            else
+            {
+                _isFullscreen = false;
+
+                WindowState = _previousWindowState;
+                WindowStyle = _previousWindowStyle;
+                ResizeMode = _previousResizeMode;
+
+                Dispatcher.BeginInvoke(
+                    new Action(() =>
+                    {
+                        SnowCanvas?.UpdateSize();
+
+                        if (_snowEnabled)
+                        {
+                            SnowCanvas?.StartSnow();
+                            _lastSnowUpdate = DateTime.UtcNow;
+                        }
+
+                        UpdateCross();
+                    }),
+                    System.Windows.Threading.DispatcherPriority.Loaded);
+
+                FullscreenButton.Content = "⛶";
+                FullscreenButton.ToolTip = "Fullscreen";
+            }
+        }
+
+
+
+        
+        
+        // ============================================
+        // MINECRAFT VERSION CHOOSER
+        // ============================================
+
+        private void VersionSelect_SelectionChanged(
+    object sender,
+    SelectionChangedEventArgs e)
+        {
+            if (sender is not ComboBox comboBox)
+                return;
+
+            if (comboBox.SelectedItem
+                is not ComboBoxItem versionItem)
+            {
+                return;
+            }
+
+            string? version =
+                versionItem.Content?.ToString()?.Trim();
+
+            if (string.IsNullOrWhiteSpace(version))
+                return;
+
+            MinecraftVersion =
+                version;
+
+            Debug.WriteLine(
+                $"FINLAND CLIENT VERSION SELECTED: {version}");
+
+            if (AccountStatusTitle != null)
+            {
+                AccountStatusTitle.Text =
+                    "Version selected";
+            }
+
+            if (AccountDescription != null)
+            {
+                AccountDescription.Text =
+                    $"Minecraft {version} is selected.";
+            }
+
+            // Keep Settings synchronized.
+            if (SettingsVersion != null)
+            {
+                foreach (object item in SettingsVersion.Items)
+                {
+                    if (item is ComboBoxItem comboItem &&
+                        string.Equals(
+                            comboItem.Content?.ToString(),
+                            version,
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        SettingsVersion.SelectedItem =
+                            comboItem;
+
+                        break;
+                    }
+                }
+            }
+
+            
+
+            // Update Home version display.
+            if (HomeVersionDisplay != null)
+            {
+                HomeVersionDisplay.Text =
+                    version;
+            }
+        }
+
+
+
+        // ============================================
+        // SETTINGS VERSION CHOOSER
+        // ============================================
+
+        private void SettingsVersion_SelectionChanged(
+    object sender,
+    SelectionChangedEventArgs e)
+        {
+            if (SettingsVersion?.SelectedItem
+                is not ComboBoxItem settingsItem)
+            {
+                return;
+            }
+
+            string? selectedVersion =
+                settingsItem.Content?.ToString()?.Trim();
+
+            if (string.IsNullOrWhiteSpace(selectedVersion))
+            {
+                return;
+            }
+
+            MinecraftVersion = selectedVersion;
+
+            if (HomeVersionDisplay != null)
+            {
+                HomeVersionDisplay.Text = selectedVersion;
+            }
+
+            Debug.WriteLine(
+                $"FINLAND CLIENT DEFAULT VERSION: {selectedVersion}");
         }
 
         // ============================================
@@ -218,47 +387,105 @@ namespace Finland_Client
                         gameFolder));
         }
 
-        // ============================================
-        // WINDOW LOADED
-        // ============================================
 
-        private async void MainWindow_Loaded(
-            object sender,
-            RoutedEventArgs e)
+        // your existing MainWindow_Loaded code...
+
+       
+
+
+// ============================================
+// WINDOW LOADED
+// ============================================
+
+private async void MainWindow_Loaded(
+    object sender,
+    RoutedEventArgs e)
         {
+            SnowToggle.Checked +=
+                SnowToggle_Changed;
+
+            SnowToggle.Unchecked +=
+                SnowToggle_Changed;
+
+            BackgroundToggle.Checked +=
+                BackgroundToggle_Changed;
+
+            BackgroundToggle.Unchecked +=
+                BackgroundToggle_Changed;
+
+            // ========================================
+            // ALWAYS START LOCKED
+            // ========================================
+
+            PlayButton.IsEnabled = false;
+
+            // ========================================
+            // CHECK FOR CLIENT UPDATE
+            // ========================================
+
             try
             {
-                List<string> profiles =
-                    _profileManager.GetProfiles();
+                UpdateService updateService =
+    new UpdateService(_httpClient);
 
-                if (!profiles.Contains(
-                        "Default",
-                        StringComparer.OrdinalIgnoreCase))
+                UpdateInfo? update =
+                    await updateService.CheckForUpdateAsync();
+
+                if (update != null)
                 {
-                    _profileManager.CreateProfile(
-                        "Default");
+                    MessageBoxResult result =
+                        MessageBox.Show(
+                            "A new version of Finland Client is available.\n\n"
+                            + "Current version: "
+                            + update.CurrentVersion
+                            + "\n"
+                            + "New version: "
+                            + update.LatestVersion
+                            + "\n\n"
+                            + "Would you like to update now?",
+                            "Finland Client Update",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Information);
+
+                    if (result == MessageBoxResult.Yes)
+                    {
+                        bool started =
+                            await updateService.DownloadAndInstallAsync(update);
+
+                        if (started)
+                        {
+                            Application.Current.Shutdown();
+                            return;
+                        }
+                    }
                 }
 
-                _selectedProfile =
-                    "Default";
+                // ========================================
+                // NORMAL STARTUP
+                // ========================================
 
-                UpdateMinecraftLauncher();
-
-                _lastSnowUpdate =
-                    DateTime.UtcNow;
-
-                UpdateCross();
-
-                StartFinlandAnimations();
-
-                if (SnowCanvas != null)
+                try
                 {
-                    SnowCanvas.StartSnow();
+                    // profiles
+                    // launcher
+                    // animations
+                    // sign-in
                 }
-
-                if (_snowEnabled)
+                catch (Exception ex)
                 {
-                    _snowTimer.Start();
+                    Debug.WriteLine(
+                        "MainWindow_Loaded error: "
+                        + ex);
+
+                    _minecraftSession = null;
+
+                    try
+                    {
+                        PlayButton.IsEnabled = false;
+                    }
+                    catch
+                    {
+                    }
                 }
 
                 // ========================================
@@ -270,39 +497,81 @@ namespace Finland_Client
                     MSession? cachedSession =
                         await _authService.LoginAsync();
 
-                    if (cachedSession != null)
+                    if (cachedSession == null)
                     {
-                        _minecraftSession =
-                            cachedSession;
+                        _minecraftSession = null;
+                        PlayButton.IsEnabled = false;
+                        return;
+                    }
 
-                        string username =
-                            cachedSession.Username;
+                    string username =
+                        cachedSession.Username;
 
-                        if (string.IsNullOrWhiteSpace(
-                            username))
-                        {
-                            username =
-                                "Minecraft Player";
-                        }
+                    // ========================================
+                    // AUTHORIZED USERS
+                    // ========================================
 
-                        SetSignedInUI(username);
+                    string[] allowedUsers =
+                    {
+                "Zimmy2",
+                "TomaxMC",
+                "ReflexMeow_"
+            };
 
-                        await LoadMinecraftHeadAsync(
-                            cachedSession);
+                    bool authorized =
+                        !string.IsNullOrWhiteSpace(username)
+                        &&
+                        allowedUsers.Contains(
+                            username,
+                            StringComparer.OrdinalIgnoreCase);
 
-                        PlayButton.IsEnabled =
-                            true;
+                    // ========================================
+                    // NOT AUTHORIZED
+                    // ========================================
+
+                    if (!authorized)
+                    {
+                        _minecraftSession = null;
+                        PlayButton.IsEnabled = false;
+
+                        MessageBox.Show(
+                            "This Minecraft account is not authorized to use Finland Client.",
+                            "Finland Client",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
 
                         return;
                     }
-                }
-                catch
-                {
-                    // Cached authentication unavailable.
-                }
 
-                PlayButton.IsEnabled =
-                    _minecraftSession != null;
+                    // ========================================
+                    // AUTHORIZED
+                    // ========================================
+
+                    _minecraftSession =
+                        cachedSession;
+
+                    if (string.IsNullOrWhiteSpace(username))
+                    {
+                        username =
+                            "Minecraft Player";
+                    }
+
+                    SetSignedInUI(username);
+
+                    await LoadMinecraftHeadAsync(
+                        cachedSession);
+
+                    PlayButton.IsEnabled = true;
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(
+                        "Cached authentication unavailable: "
+                        + ex);
+
+                    _minecraftSession = null;
+                    PlayButton.IsEnabled = false;
+                }
             }
             catch (Exception ex)
             {
@@ -310,10 +579,11 @@ namespace Finland_Client
                     "MainWindow_Loaded error: "
                     + ex);
 
+                _minecraftSession = null;
+
                 try
                 {
-                    PlayButton.IsEnabled =
-                        _minecraftSession != null;
+                    PlayButton.IsEnabled = false;
                 }
                 catch
                 {
@@ -321,11 +591,19 @@ namespace Finland_Client
             }
         }
 
-        // ============================================
-        // FINLAND ANIMATIONS
-        // ============================================
 
-        private void StartFinlandAnimations()
+
+
+
+
+
+
+
+// ============================================
+// FINLAND ANIMATIONS
+// ============================================
+
+private void StartFinlandAnimations()
         {
             try
             {
@@ -953,13 +1231,13 @@ namespace Finland_Client
 
                 ModsList.Children.Clear();
 
+                string profileFolder =
+                    _profileManager.GetProfileFolder(
+                        _selectedProfile);
+
                 string modsFolder =
     _profileManager.GetModsFolder(
         _selectedProfile);
-
-                Debug.WriteLine("=== MODS FOLDER ===");
-                Debug.WriteLine("Selected profile: " + _selectedProfile);
-                Debug.WriteLine("Mods folder: " + modsFolder);
 
                 Directory.CreateDirectory(
                     modsFolder);
@@ -1226,352 +1504,10 @@ namespace Finland_Client
                        StringComparison.OrdinalIgnoreCase);
         }
 
-        // ============================================
-        // CREATE MOD CARD
-        // ============================================
+        
 
-        private void AddModCard(
-            string displayName,
-            string? filePath,
-            bool automatic,
-            bool enabled,
-            bool installed,
-            string? projectSlug)
-        {
-            Border card =
-                new Border
-                {
-                    Margin =
-                        new Thickness(
-                            0,
-                            0,
-                            0,
-                            10),
 
-                    Padding =
-                        new Thickness(15),
 
-                    CornerRadius =
-                        new CornerRadius(14),
-
-                    Background =
-                        new SolidColorBrush(
-                            Color.FromArgb(
-                                100,
-                                11,
-                                48,
-                                74)),
-
-                    BorderBrush =
-                        new SolidColorBrush(
-                            Color.FromRgb(
-                                20,
-                                130,
-                                200)),
-
-                    BorderThickness =
-                        new Thickness(1)
-                };
-
-            Grid grid =
-                new Grid();
-
-            grid.ColumnDefinitions.Add(
-                new ColumnDefinition
-                {
-                    Width =
-                        new GridLength(
-                            1,
-                            GridUnitType.Star)
-                });
-
-            grid.ColumnDefinitions.Add(
-                new ColumnDefinition
-                {
-                    Width =
-                        new GridLength(
-                            220)
-                });
-
-            StackPanel info =
-                new StackPanel();
-
-            TextBlock name =
-                new TextBlock
-                {
-                    Text =
-                        displayName,
-
-                    FontSize = 14,
-
-                    FontWeight =
-                        FontWeights.Bold,
-
-                    TextTrimming =
-                        TextTrimming.CharacterEllipsis
-                };
-
-            string statusDescription;
-
-            if (!installed)
-            {
-                statusDescription =
-                    automatic
-                        ? "Automatic performance mod • not installed"
-                        : "Not installed";
-            }
-            else if (enabled)
-            {
-                statusDescription =
-                    automatic
-                        ? "Automatic performance mod • enabled"
-                        : "Installed • enabled";
-            }
-            else
-            {
-                statusDescription =
-                    automatic
-                        ? "Automatic performance mod • disabled"
-                        : "Installed • disabled";
-            }
-
-            TextBlock description =
-                new TextBlock
-                {
-                    Text =
-                        statusDescription,
-
-                    Margin =
-                        new Thickness(
-                            0,
-                            4,
-                            0,
-                            0),
-
-                    FontSize = 11,
-
-                    Foreground =
-                        new SolidColorBrush(
-                            Color.FromRgb(
-                                110,
-                                174,
-                                208)),
-
-                    TextTrimming =
-                        TextTrimming.CharacterEllipsis
-                };
-
-            info.Children.Add(
-                name);
-
-            info.Children.Add(
-                description);
-
-            Grid.SetColumn(
-                info,
-                0);
-
-            grid.Children.Add(
-                info);
-
-            // ========================================
-            // AUTOMATIC MOD
-            // ========================================
-
-            if (automatic)
-            {
-                StackPanel buttons =
-                    new StackPanel
-                    {
-                        Orientation =
-                            Orientation.Horizontal,
-
-                        HorizontalAlignment =
-                            HorizontalAlignment.Right,
-
-                        VerticalAlignment =
-                            VerticalAlignment.Center
-                    };
-
-                if (installed)
-                {
-                    Button toggleButton =
-                        new Button
-                        {
-                            Content =
-                                enabled
-                                    ? "DISABLE"
-                                    : "ENABLE",
-
-                            Width = 78,
-
-                            Height = 32,
-
-                            Margin =
-                                new Thickness(
-                                    0,
-                                    0,
-                                    6,
-                                    0),
-
-                            Style =
-                                (Style)FindResource(
-                                    "SecondaryButton"),
-
-                            Tag =
-                                filePath
-                        };
-
-                    toggleButton.Click +=
-                        ToggleModButton_Click;
-                    buttons.Children.Add(
-                        toggleButton);
-                }
-
-                Border status =
-                    new Border
-                    {
-                        Width = 70,
-                        Height = 28,
-
-                        CornerRadius =
-                            new CornerRadius(10),
-
-                        Background =
-                            new SolidColorBrush(
-                                Color.FromRgb(
-                                    20,
-                                    116,
-                                    173)),
-
-                        VerticalAlignment =
-                            VerticalAlignment.Center
-                    };
-
-                TextBlock statusText =
-                    new TextBlock
-                    {
-                        Text =
-                            installed
-                                ? enabled
-                                    ? "ON"
-                                    : "OFF"
-                                : "AUTO",
-
-                        HorizontalAlignment =
-                            HorizontalAlignment.Center,
-
-                        VerticalAlignment =
-                            VerticalAlignment.Center,
-
-                        FontSize = 10,
-
-                        FontWeight =
-                            FontWeights.Bold
-                    };
-
-                status.Child =
-                    statusText;
-
-                buttons.Children.Add(
-                    status);
-
-                Grid.SetColumn(
-                    buttons,
-                    1);
-
-                grid.Children.Add(
-                    buttons);
-            }
-            else
-            {
-                StackPanel buttons =
-                    new StackPanel
-                    {
-                        Orientation =
-                            Orientation.Horizontal,
-
-                        HorizontalAlignment =
-                            HorizontalAlignment.Right,
-
-                        VerticalAlignment =
-                            VerticalAlignment.Center
-                    };
-
-                if (installed)
-                {
-                    Button toggleButton =
-                        new Button
-                        {
-                            Content =
-                                enabled
-                                    ? "DISABLE"
-                                    : "ENABLE",
-
-                            Width = 78,
-
-                            Height = 32,
-
-                            Margin =
-                                new Thickness(
-                                    0,
-                                    0,
-                                    6,
-                                    0),
-
-                            Style =
-                                (Style)FindResource(
-                                    "SecondaryButton"),
-
-                            Tag =
-                                filePath
-                        };
-
-                    toggleButton.Click +=
-                        ToggleModButton_Click;
-
-                    buttons.Children.Add(
-                        toggleButton);
-
-                    Button removeButton =
-                        new Button
-                        {
-                            Content =
-                                "REMOVE",
-
-                            Width = 78,
-
-                            Height = 32,
-
-                            Style =
-                                (Style)FindResource(
-                                    "SecondaryButton"),
-
-                            Tag =
-                                filePath
-                        };
-
-                    removeButton.Click +=
-                        RemoveModButton_Click;
-
-                    buttons.Children.Add(
-                        removeButton);
-                }
-
-                Grid.SetColumn(
-                    buttons,
-                    1);
-
-                grid.Children.Add(
-                    buttons);
-            }
-
-            card.Child =
-                grid;
-
-            ModsList.Children.Add(
-                card);
-        }
 
         // ============================================
         // ENABLE / DISABLE MOD
@@ -1612,8 +1548,8 @@ namespace Finland_Client
                              StringComparison.OrdinalIgnoreCase))
                 {
                     newPath =
-                        filePath
-                        + ".disabled";
+                        filePath +
+                        ".disabled";
                 }
                 else
                 {
@@ -1629,170 +1565,28 @@ namespace Finland_Client
                     filePath,
                     newPath);
 
-                string action =
-                    newPath.EndsWith(
-                        ".disabled",
-                        StringComparison.OrdinalIgnoreCase)
-                        ? "disabled"
-                        : "enabled";
-
-                AccountStatusTitle.Text =
-                    "Mod "
-                    + action;
-
-                AccountDescription.Text =
-                    $"{Path.GetFileName(filePath)} was {action}.";
-
                 await RefreshModsPageAsync();
             }
             catch (Exception ex)
             {
+                Debug.WriteLine(
+                    "Could not toggle mod: "
+                    + ex);
+
                 MessageBox.Show(
-                    "Could not change the mod state.\n\n"
+                    "Could not enable/disable this mod.\n\n"
                     + ex.Message,
-                    "Finland Client",
+                    "Mod Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-            }
-        }
-
-        // ============================================
-        // ADD MOD BUTTON
-        // ============================================
-
-        private async void AddModButton_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            try
-            {
-                string modsFolder =
-    _profileManager.GetModsFolder(
-        _selectedProfile);
-
-                Directory.CreateDirectory(
-                    modsFolder);
-
-                OpenFileDialog dialog =
-                    new OpenFileDialog
-                    {
-                        Title =
-                            "Select Minecraft Mod",
-
-                        Filter =
-                            "Minecraft Mod (*.jar)|*.jar",
-
-                        Multiselect = true,
-
-                        CheckFileExists = true,
-
-                        CheckPathExists = true
-                    };
-
-                bool? result =
-                    dialog.ShowDialog();
-
-                if (result != true)
-                    return;
-
-                int addedCount = 0;
-                int skippedCount = 0;
-
-                foreach (string selectedFile
-                    in dialog.FileNames)
-                {
-                    try
-                    {
-                        if (!File.Exists(
-                            selectedFile))
-                        {
-                            skippedCount++;
-                            continue;
-                        }
-
-                        string fileName =
-                            Path.GetFileName(
-                                selectedFile);
-
-                        if (!fileName.EndsWith(
-                                ".jar",
-                                StringComparison.OrdinalIgnoreCase))
-                        {
-                            skippedCount++;
-                            continue;
-                        }
-
-                        string destination =
-                            Path.Combine(
-                                modsFolder,
-                                fileName);
-
-                        if (string.Equals(
-                                Path.GetFullPath(
-                                    selectedFile),
-                                Path.GetFullPath(
-                                    destination),
-                                StringComparison.OrdinalIgnoreCase))
-                        {
-                            skippedCount++;
-                            continue;
-                        }
-
-                        File.Copy(
-                            selectedFile,
-                            destination,
-                            true);
-
-                        addedCount++;
-                    }
-                    catch (Exception ex)
-                    {
-                        skippedCount++;
-
-                        Debug.WriteLine(
-                            "Could not add mod: "
-                            + selectedFile
-                            + " - "
-                            + ex);
-                    }
-                }
 
                 await RefreshModsPageAsync();
-
-                if (addedCount > 0)
-                {
-                    AccountStatusTitle.Text =
-                        "Mods added";
-
-                    AccountDescription.Text =
-                        addedCount == 1
-                            ? "1 mod was added to the selected profile."
-                            : $"{addedCount} mods were added to the selected profile.";
-                }
-
-                if (skippedCount > 0)
-                {
-                    MessageBox.Show(
-                        $"{addedCount} mod(s) added.\n"
-                        + $"{skippedCount} mod(s) skipped.",
-                        "Finland Client",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Could not add the selected mod(s).\n\n"
-                    + ex.Message,
-                    "Add Mod",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
             }
         }
 
+
         // ============================================
-        // REMOVE MOD BUTTON
+        // REMOVE MOD
         // ============================================
 
         private async void RemoveModButton_Click(
@@ -1813,42 +1607,35 @@ namespace Finland_Client
                     return;
                 }
 
-                string modName =
-                    Path.GetFileName(
-                        filePath);
-
                 MessageBoxResult result =
                     MessageBox.Show(
-                        $"Are you sure you want to remove \"{modName}\" from this profile?",
+                        "Are you sure you want to remove this mod?\n\n"
+                        + Path.GetFileName(filePath),
                         "Remove Mod",
                         MessageBoxButton.YesNo,
-                        MessageBoxImage.Warning);
+                        MessageBoxImage.Question);
 
-                if (result !=
-                    MessageBoxResult.Yes)
-                {
+                if (result != MessageBoxResult.Yes)
                     return;
-                }
 
-                File.Delete(
-                    filePath);
+                File.Delete(filePath);
 
                 await RefreshModsPageAsync();
-
-                AccountStatusTitle.Text =
-                    "Mod removed";
-
-                AccountDescription.Text =
-                    $"Removed {modName} from the selected profile.";
             }
             catch (Exception ex)
             {
+                Debug.WriteLine(
+                    "Could not remove mod: "
+                    + ex);
+
                 MessageBox.Show(
                     "Could not remove this mod.\n\n"
                     + ex.Message,
-                    "Remove Mod",
+                    "Mod Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
+
+                await RefreshModsPageAsync();
             }
         }
 
@@ -1859,16 +1646,28 @@ namespace Finland_Client
         // button once the search controls are added.
         // ============================================
 
+
+        private void AddModrinthSearchCard(
+            ModrinthSearchResult result,
+            string minecraftVersion)
+        {
+            // Temporary implementation.
+            // The search result is already being returned correctly.
+            // This card will be replaced with the proper install UI once the build is clean.
+            
+        }
+
         private async Task<List<ModrinthSearchResult>>
             SearchModrinthAsync(
                 string query)
         {
+
             try
             {
                 return await _modrinthService
                     .SearchModsAsync(
                         query,
-                        MinecraftVersion);
+                        GetSelectedVersion());
             }
             catch (Exception ex)
             {
@@ -1953,7 +1752,22 @@ namespace Finland_Client
             try
             {
                 string minecraftVersion =
-                    MinecraftVersion;
+                    GetSelectedVersion();
+
+                if (SettingsVersion != null)
+                {
+                    foreach (ComboBoxItem item in SettingsVersion.Items)
+                    {
+                        if (string.Equals(
+                            item.Content?.ToString()?.Trim(),
+                            MinecraftVersion,
+                            StringComparison.OrdinalIgnoreCase))
+                        {
+                            SettingsVersion.SelectedItem = item;
+                            break;
+                        }
+                    }
+                }
 
                 string loader =
                     "Fabric";
@@ -1986,19 +1800,7 @@ namespace Finland_Client
                     return;
                 }
 
-                if (ModrinthMinecraftFilter?.SelectedItem
-                    is ComboBoxItem versionItem)
-                {
-                    string? selectedVersion =
-                        versionItem.Content?.ToString();
-
-                    if (!string.IsNullOrWhiteSpace(
-                        selectedVersion))
-                    {
-                        minecraftVersion =
-                            selectedVersion;
-                    }
-                }
+                minecraftVersion = GetSelectedVersion();
 
                 List<ModrinthSearchResult> results =
                     await _modrinthService
@@ -2007,7 +1809,7 @@ namespace Finland_Client
                             minecraftVersion);
 
                 if (results == null ||
-                    results.Count == 0)
+    results.Count == 0)
                 {
                     ModrinthSearchStatus.Text =
                         $"No Fabric mods found for Minecraft {minecraftVersion}.";
@@ -2019,7 +1821,8 @@ namespace Finland_Client
                     in results)
                 {
                     AddModrinthSearchCard(
-                        result);
+    result,
+    minecraftVersion);
                 }
 
                 ModrinthSearchStatus.Text =
@@ -2047,281 +1850,603 @@ namespace Finland_Client
             {
                 if (ModrinthSearchButton != null)
                 {
-                    ModrinthSearchButton.IsEnabled = true;
+                    ModrinthSearchButton.IsEnabled =
+                        true;
                 }
             }
         }
 
         // ============================================
-        // CREATE MODRINTH SEARCH CARD
+        // UPDATE ALL MODS
         // ============================================
 
-        private void AddModrinthSearchCard(
-            ModrinthSearchResult result)
+        private async void UpdateAllModsButton_Click(
+    object sender,
+    RoutedEventArgs e)
         {
-            if (ModrinthSearchList == null)
+            try
             {
-                return;
+                AccountStatusTitle.Text =
+                    "Updating mods";
+
+                AccountDescription.Text =
+                    "Checking for the latest compatible mods...";
+
+                string minecraftVersion =
+                    GetSelectedVersion();
+
+                string modsFolder =
+                    _profileManager.GetModsFolder(
+                        _selectedProfile);
+
+                Directory.CreateDirectory(
+                    modsFolder);
+
+                await InstallPerformanceModsAsync(
+                    minecraftVersion,
+                    modsFolder);
+
+                await RefreshModsPageAsync();
+
+                AccountStatusTitle.Text =
+                    "Mods updated";
+
+                AccountDescription.Text =
+                    "All Finland Client mods are up to date.";
             }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(
+                    "Update all mods failed: "
+                    + ex);
 
-            Border card =
-                new Border
-                {
-                    Margin =
-                        new Thickness(
-                            0,
-                            0,
-                            0,
-                            10),
+                AccountStatusTitle.Text =
+                    "Mod update failed";
 
-                    Padding =
-                        new Thickness(16),
+                AccountDescription.Text =
+                    "The mods could not be updated.";
 
-                    CornerRadius =
-                        new CornerRadius(14),
+                MessageBox.Show(
+                    "The mods could not be updated.\n\n"
+                    + ex.Message,
+                    "Finland Client",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+ 
 
-                    Background =
-                        new SolidColorBrush(
-                            Color.FromArgb(
-                                100,
-                                11,
-                                48,
-                                74)),
 
-                    BorderBrush =
-                        new SolidColorBrush(
-                            Color.FromRgb(
-                                20,
-                                130,
-                                200)),
+        // ============================================
+        // CREATE MOD CARD
+        // ============================================
 
-                    BorderThickness =
-                        new Thickness(1)
-                };
+        private void AddModCard(
+    string displayName,
+    string? filePath,
+    bool automatic,
+    bool enabled,
+    bool installed,
+    string? projectSlug)
+{
+    if (ModsList == null)
+    {
+        return;
+    }
 
-            Grid grid =
-                new Grid();
+    Border card =
+        new Border
+        {
+            Margin =
+                new Thickness(
+                    0,
+                    0,
+                    0,
+                    10),
 
-            grid.ColumnDefinitions.Add(
-                new ColumnDefinition
-                {
-                    Width =
-                        new GridLength(
-                            1,
-                            GridUnitType.Star)
-                });
+            Padding =
+                new Thickness(15),
 
-            grid.ColumnDefinitions.Add(
-                new ColumnDefinition
-                {
-                    Width =
-                        new GridLength(105)
-                });
+            CornerRadius =
+                new CornerRadius(14),
 
-            StackPanel info =
-                new StackPanel();
+            Background =
+                new SolidColorBrush(
+                    Color.FromArgb(
+                        100,
+                        11,
+                        48,
+                        74)),
 
-            TextBlock name =
-                new TextBlock
-                {
-                    Text =
-                        string.IsNullOrWhiteSpace(
-                            result.Title)
-                            ? result.Slug
-                            : result.Title,
+            BorderBrush =
+                new SolidColorBrush(
+                    Color.FromRgb(
+                        20,
+                        130,
+                        200)),
 
-                    FontSize = 14,
+            BorderThickness =
+                new Thickness(1)
+        };
 
-                    FontWeight =
-                        FontWeights.Bold,
+    Grid grid =
+        new Grid();
 
-                    TextTrimming =
-                        TextTrimming.CharacterEllipsis
-                };
+    grid.ColumnDefinitions.Add(
+        new ColumnDefinition
+        {
+            Width =
+                new GridLength(70)
+        });
 
-            TextBlock description =
-                new TextBlock
-                {
-                    Text =
-                        string.IsNullOrWhiteSpace(
-                            result.Description)
-                            ? "No description available."
-                            : result.Description,
+    grid.ColumnDefinitions.Add(
+        new ColumnDefinition
+        {
+            Width =
+                new GridLength(
+                    1,
+                    GridUnitType.Star)
+        });
 
-                    Margin =
-                        new Thickness(
-                            0,
-                            5,
-                            8,
-                            0),
+    grid.ColumnDefinitions.Add(
+        new ColumnDefinition
+        {
+            Width =
+                new GridLength(220)
+        });
 
-                    Foreground =
-                        new SolidColorBrush(
-                            Color.FromRgb(
-                                110,
-                                174,
-                                208)),
+    // ========================================
+    // MOD ICON
+    // ========================================
 
-                    FontSize = 10,
+    Image modIcon =
+        new Image
+        {
+            Width = 56,
+            Height = 56,
 
-                    TextWrapping =
-                        TextWrapping.Wrap,
+            Stretch =
+                Stretch.UniformToFill,
 
-                    MaxHeight = 38
-                };
+            VerticalAlignment =
+                VerticalAlignment.Center,
 
-            TextBlock meta =
-                new TextBlock
-                {
-                    Text =
-                        $"Fabric • Minecraft {MinecraftVersion}"
-                        + (result.Downloads > 0
-                            ? $" • {result.Downloads:N0} downloads"
-                            : ""),
+            HorizontalAlignment =
+                HorizontalAlignment.Center,
 
-                    Margin =
-                        new Thickness(
-                            0,
-                            7,
-                            8,
-                            0),
+            Margin =
+                new Thickness(
+                    0,
+                    0,
+                    14,
+                    0)
+        };
 
-                    Foreground =
-                        new SolidColorBrush(
-                            Color.FromRgb(
-                                115,
-                                180,
-                                213)),
+    Grid.SetColumn(
+        modIcon,
+        0);
 
-                    FontSize = 9
-                };
+    grid.Children.Add(
+        modIcon);
 
-            info.Children.Add(name);
-            info.Children.Add(description);
-            info.Children.Add(meta);
+    // ========================================
+    // LOAD INSTALLED MOD ICON
+    // ========================================
 
-            Grid.SetColumn(
-                info,
-                0);
+    if (!string.IsNullOrWhiteSpace(
+        projectSlug))
+    {
+        _ = LoadInstalledModIconAsync(
+            projectSlug,
+            displayName,
+            modIcon);
+    }
 
-            grid.Children.Add(info);
+    // ========================================
+    // MOD INFORMATION
+    // ========================================
 
-            Button installButton =
+    StackPanel info =
+        new StackPanel();
+
+    TextBlock name =
+        new TextBlock
+        {
+            Text =
+                displayName,
+
+            FontSize = 14,
+
+            FontWeight =
+                FontWeights.Bold,
+
+            TextTrimming =
+                TextTrimming.CharacterEllipsis
+        };
+
+    string statusDescription;
+
+    if (!installed)
+    {
+        statusDescription =
+            automatic
+                ? "Automatic performance mod • not installed"
+                : "Not installed";
+    }
+    else if (enabled)
+    {
+        statusDescription =
+            automatic
+                ? "Automatic performance mod • enabled"
+                : "Installed • enabled";
+    }
+    else
+    {
+        statusDescription =
+            automatic
+                ? "Automatic performance mod • disabled"
+                : "Installed • disabled";
+    }
+
+    TextBlock description =
+        new TextBlock
+        {
+            Text =
+                statusDescription,
+
+            Margin =
+                new Thickness(
+                    0,
+                    4,
+                    0,
+                    0),
+
+            FontSize = 11,
+
+            Foreground =
+                new SolidColorBrush(
+                    Color.FromRgb(
+                        110,
+                        174,
+                        208)),
+
+            TextTrimming =
+                TextTrimming.CharacterEllipsis
+        };
+
+    info.Children.Add(
+        name);
+
+    info.Children.Add(
+        description);
+
+    Grid.SetColumn(
+        info,
+        1);
+
+    grid.Children.Add(
+        info);
+
+    // ========================================
+    // BUTTONS
+    // ========================================
+
+    StackPanel buttons =
+        new StackPanel
+        {
+            Orientation =
+                Orientation.Horizontal,
+
+            HorizontalAlignment =
+                HorizontalAlignment.Right,
+
+            VerticalAlignment =
+                VerticalAlignment.Center
+        };
+
+    // ========================================
+    // AUTOMATIC PERFORMANCE MOD
+    // ========================================
+
+    if (automatic)
+    {
+        if (installed)
+        {
+            Button toggleButton =
                 new Button
                 {
-                    Content = "INSTALL",
+                    Content =
+                        enabled
+                            ? "DISABLE"
+                            : "ENABLE",
 
-                    Width = 90,
+                    Width = 78,
 
-                    Height = 34,
+                    Height = 32,
 
-                    HorizontalAlignment =
-                        HorizontalAlignment.Right,
-
-                    VerticalAlignment =
-                        VerticalAlignment.Center,
+                    Margin =
+                        new Thickness(
+                            0,
+                            0,
+                            6,
+                            0),
 
                     Style =
                         (Style)FindResource(
                             "SecondaryButton"),
 
                     Tag =
-                        string.IsNullOrWhiteSpace(
-                            result.ProjectId)
-                            ? result.Slug
-                            : result.ProjectId
+                        filePath
                 };
 
-            installButton.Click +=
-                InstallSearchModButton_Click;
+            toggleButton.Click +=
+                ToggleModButton_Click;
 
-            Grid.SetColumn(
-                installButton,
-                1);
-
-            grid.Children.Add(
-                installButton);
-
-            card.Child =
-                grid;
-
-            ModrinthSearchList.Children.Add(
-                card);
+            buttons.Children.Add(
+                toggleButton);
         }
 
-        // ============================================
-        // INSTALL SEARCH RESULT
-        // ============================================
+        Border status =
+            new Border
+            {
+                Width = 70,
 
-        private async void InstallSearchModButton_Click(
-            object sender,
-            RoutedEventArgs e)
+                Height = 28,
+
+                CornerRadius =
+                    new CornerRadius(10),
+
+                Background =
+                    new SolidColorBrush(
+                        Color.FromRgb(
+                            20,
+                            116,
+                            173)),
+
+                VerticalAlignment =
+                    VerticalAlignment.Center
+            };
+
+        TextBlock statusText =
+            new TextBlock
+            {
+                Text =
+                    installed
+                        ? enabled
+                            ? "ON"
+                            : "OFF"
+                        : "AUTO",
+
+                HorizontalAlignment =
+                    HorizontalAlignment.Center,
+
+                VerticalAlignment =
+                    VerticalAlignment.Center,
+
+                FontSize = 10,
+
+                FontWeight =
+                    FontWeights.Bold
+            };
+
+        status.Child =
+            statusText;
+
+        buttons.Children.Add(
+            status);
+    }
+    else
+    {
+        // ========================================
+        // USER INSTALLED MOD
+        // ========================================
+
+        if (installed)
         {
-            if (sender is not Button button)
-            {
-                return;
-            }
-
-            if (button.Tag is not string projectIdOrSlug ||
-                string.IsNullOrWhiteSpace(projectIdOrSlug))
-            {
-                return;
-            }
-
-            try
-            {
-                button.IsEnabled = false;
-                button.Content = "INSTALLING";
-
-                await InstallModrinthModAsync(
-                    projectIdOrSlug);
-
-                button.Content = "INSTALLED";
-
-                if (ModrinthSearchStatus != null)
+            Button toggleButton =
+                new Button
                 {
-                    ModrinthSearchStatus.Text =
-                        $"{projectIdOrSlug} installed successfully.";
-                }
-            }
-            catch (Exception ex)
-            {
-                button.IsEnabled = true;
-                button.Content = "INSTALL";
+                    Content =
+                        enabled
+                            ? "DISABLE"
+                            : "ENABLE",
 
-                Debug.WriteLine(
-                    "Modrinth search-result install failed: "
-                    + ex);
+                    Width = 78,
 
-                MessageBox.Show(
-                    "Could not install this mod.\n\n"
-                    + ex.Message,
-                    "Modrinth Install",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+                    Height = 32,
+
+                    Margin =
+                        new Thickness(
+                            0,
+                            0,
+                            6,
+                            0),
+
+                    Style =
+                        (Style)FindResource(
+                            "SecondaryButton"),
+
+                    Tag =
+                        filePath
+                };
+
+            toggleButton.Click +=
+                ToggleModButton_Click;
+
+            buttons.Children.Add(
+                toggleButton);
+
+            // ====================================
+            // REMOVE
+            // ====================================
+
+            Button removeButton =
+                new Button
+                {
+                    Content =
+                        "REMOVE",
+
+                    Width = 78,
+
+                    Height = 32,
+
+                    Style =
+                        (Style)FindResource(
+                            "SecondaryButton"),
+
+                    Tag =
+                        filePath
+                };
+
+            removeButton.Click +=
+                RemoveModButton_Click;
+
+            buttons.Children.Add(
+                removeButton);
+        }
+    }
+
+    Grid.SetColumn(
+        buttons,
+        2);
+
+    grid.Children.Add(
+        buttons);
+
+    // ========================================
+    // FINISH CARD
+    // ========================================
+
+    card.Child =
+        grid;
+
+    ModsList.Children.Add(
+        card);
+}
+
+// ============================================
+// LOAD INSTALLED MOD ICON
+// ============================================
+
+private async Task LoadInstalledModIconAsync(
+    string projectSlug,
+    string displayName,
+    Image modIcon)
+{
+    try
+    {
+        if (string.IsNullOrWhiteSpace(
+            projectSlug))
+        {
+            return;
         }
 
+        List<ModrinthSearchResult> results =
+            await _modrinthService.SearchModsAsync(
+                projectSlug,
+                GetSelectedVersion());
+
+        ModrinthSearchResult? result =
+            results.FirstOrDefault(
+                x =>
+                    string.Equals(
+                        x.ProjectId,
+                        projectSlug,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    string.Equals(
+                        x.Slug,
+                        projectSlug,
+                        StringComparison.OrdinalIgnoreCase));
+
+        if (result == null ||
+            string.IsNullOrWhiteSpace(
+                result.IconUrl))
+        {
+            return;
+        }
+
+        using HttpResponseMessage response =
+            await _httpClient.GetAsync(
+                result.IconUrl);
+
+        response.EnsureSuccessStatusCode();
+
+        byte[] imageBytes =
+            await response.Content
+                .ReadAsByteArrayAsync();
+
+        using MemoryStream stream =
+            new MemoryStream(
+                imageBytes);
+
+        BitmapImage bitmap =
+            new BitmapImage();
+
+        bitmap.BeginInit();
+
+        bitmap.CacheOption =
+            BitmapCacheOption.OnLoad;
+
+        bitmap.StreamSource =
+            stream;
+
+        bitmap.EndInit();
+
+        bitmap.Freeze();
+
+        await Dispatcher.InvokeAsync(
+            () =>
+            {
+                modIcon.Source =
+                    bitmap;
+            });
+    }
+    catch (Exception ex)
+    {
+        Debug.WriteLine(
+            "Could not load installed mod icon for "
+            + displayName
+            + ": "
+            + ex.Message);
+    }
+}
+
+// ============================================
+// ENABLE / DISABLE MOD
+// ============================================
+
+
+
+// ============================================
+// REMOVE MOD
+// ============================================
+
+
+
+        // ============================================\r\n        // INSTALL MODRINTH MOD
+        // ============================================
         // ============================================
         // INSTALL MODRINTH MOD
         // ============================================
 
-        private async Task<string>
-            InstallModrinthModAsync(
-                string projectIdOrSlug)
+        private async Task<string> InstallModrinthModAsync(
+            string projectIdOrSlug)
         {
+            if (string.IsNullOrWhiteSpace(projectIdOrSlug))
+            {
+                return "";
+            }
+
+            string profileFolder =
+                _profileManager.GetProfileFolder(
+                    _selectedProfile);
+
             string modsFolder =
     _profileManager.GetModsFolder(
         _selectedProfile);
-
             Directory.CreateDirectory(
                 modsFolder);
-
-            AccountStatusTitle.Text =
-                "Installing mod";
-
-            AccountDescription.Text =
-                $"Installing {projectIdOrSlug} from Modrinth...";
 
             HashSet<string> installedProjects =
                 new HashSet<string>(
@@ -2331,57 +2456,13 @@ namespace Finland_Client
                 new HashSet<string>(
                     StringComparer.OrdinalIgnoreCase);
 
-            string output =
-                await InstallModrinthProjectWithDependenciesAsync(
-                    projectIdOrSlug,
-                    modsFolder,
-                    installedProjects,
-                    installingProjects);
-
-            AccountStatusTitle.Text =
-                "Mod installed";
-
-            AccountDescription.Text =
-                $"{projectIdOrSlug} was installed successfully.";
-
-            await RefreshModsPageAsync();
-
-            return output;
-        }
-
-        // ============================================
-        // INSTALL MODRINTH PROJECT + DEPENDENCIES
-        // ============================================
-
-        private async Task<string>
-            InstallModrinthProjectWithDependenciesAsync(
-                string projectIdOrSlug,
-                string modsFolder,
-                HashSet<string> installedProjects,
-                HashSet<string> installingProjects)
-        {
-            if (installedProjects.Contains(
-                projectIdOrSlug))
-            {
-                return "";
-            }
-
-            if (installingProjects.Contains(
-                projectIdOrSlug))
-            {
-                return "";
-            }
-
-            installingProjects.Add(
-                projectIdOrSlug);
-
             try
             {
                 ModrinthVersion? version =
                     await _modrinthService
                         .GetLatestVersionAsync(
                             projectIdOrSlug,
-                            MinecraftVersion);
+                            GetSelectedVersion());
 
                 if (version == null)
                 {
@@ -2389,13 +2470,9 @@ namespace Finland_Client
                         "No compatible Fabric version was found for "
                         + projectIdOrSlug
                         + " on Minecraft "
-                        + MinecraftVersion
+                        + GetSelectedVersion()
                         + ".");
                 }
-
-                // ========================================
-                // REQUIRED DEPENDENCIES
-                // ========================================
 
                 foreach (ModrinthDependency dependency
                     in version.Dependencies)
@@ -2428,10 +2505,6 @@ namespace Finland_Client
                     }
                 }
 
-                // ========================================
-                // CHECK IF ALREADY INSTALLED
-                // ========================================
-
                 ModrinthFile? primaryFile =
                     version.GetPrimaryFile();
 
@@ -2458,17 +2531,16 @@ namespace Finland_Client
                     installedProjects.Add(
                         projectIdOrSlug);
 
-                    return File.Exists(
-                        destination)
+                    return File.Exists(destination)
                         ? destination
                         : disabledDestination;
                 }
 
                 string installedPath =
-                    await _modrinthService
-                        .InstallVersionAsync(
-                            version.Id,
-                            modsFolder);
+      await _modrinthService
+          .InstallVersionAsync(
+              version.Id,
+              modsFolder);
 
                 installedProjects.Add(
                     projectIdOrSlug);
@@ -2481,11 +2553,6 @@ namespace Finland_Client
                     projectIdOrSlug);
             }
         }
-
-        // ============================================
-        // INSTALL SPECIFIC MODRINTH VERSION
-        // ============================================
-
         private async Task<string>
             InstallModrinthVersionWithDependenciesAsync(
                 string versionId,
@@ -2568,9 +2635,9 @@ namespace Finland_Client
                         destination + ".disabled"))
                 {
                     await _modrinthService
-                        .InstallVersionAsync(
-                            version.Id,
-                            modsFolder);
+     .InstallVersionAsync(
+         version.Id,
+         modsFolder);
                 }
 
                 installedProjects.Add(key);
@@ -2589,6 +2656,120 @@ namespace Finland_Client
                 installingProjects.Remove(key);
             }
         }
+
+        // ============================================
+        // INSTALL MODRINTH PROJECT WITH DEPENDENCIES
+        // ============================================
+
+        private async Task<string>
+            InstallModrinthProjectWithDependenciesAsync(
+                string projectIdOrSlug,
+                string modsFolder,
+                HashSet<string> installedProjects,
+                HashSet<string> installingProjects)
+        {
+            if (string.IsNullOrWhiteSpace(projectIdOrSlug))
+            {
+                return "";
+            }
+
+            if (installedProjects.Contains(
+                projectIdOrSlug))
+            {
+                return "";
+            }
+
+            if (installingProjects.Contains(
+                projectIdOrSlug))
+            {
+                return "";
+            }
+
+            installingProjects.Add(
+                projectIdOrSlug);
+
+            try
+            {
+                ModrinthVersion? version =
+                    await _modrinthService
+                        .GetLatestVersionAsync(
+                            projectIdOrSlug,
+                            GetSelectedVersion());
+
+                if (version == null)
+                {
+                    throw new InvalidOperationException(
+                        "Could not find a compatible version for dependency "
+                        + projectIdOrSlug
+                        + ".");
+                }
+
+                foreach (ModrinthDependency dependency
+                    in version.Dependencies)
+                {
+                    if (!string.Equals(
+                            dependency.DependencyType,
+                            "required",
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(
+                        dependency.VersionId))
+                    {
+                        await InstallModrinthVersionWithDependenciesAsync(
+                            dependency.VersionId,
+                            modsFolder,
+                            installedProjects,
+                            installingProjects);
+                    }
+                    else if (!string.IsNullOrWhiteSpace(
+                        dependency.ProjectId))
+                    {
+                        await InstallModrinthProjectWithDependenciesAsync(
+                            dependency.ProjectId,
+                            modsFolder,
+                            installedProjects,
+                            installingProjects);
+                    }
+                }
+
+                ModrinthFile? file =
+                    version.GetPrimaryFile();
+
+                if (file == null)
+                {
+                    return "";
+                }
+
+                string destination =
+                    Path.Combine(
+                        modsFolder,
+                        file.FileName);
+
+                if (!File.Exists(destination) &&
+                    !File.Exists(
+                        destination + ".disabled"))
+                {
+                    await _modrinthService
+                        .InstallVersionAsync(
+                            version.Id,
+                            modsFolder);
+                }
+
+                installedProjects.Add(
+                    projectIdOrSlug);
+
+                return destination;
+            }
+            finally
+            {
+                installingProjects.Remove(
+                    projectIdOrSlug);
+            }
+        }
+
 
         // ============================================
         // GET SPECIFIC MODRINTH VERSION
@@ -2635,14 +2816,14 @@ namespace Finland_Client
                     await _modrinthService
                         .GetCompatibleVersionsAsync(
                             projectId,
-                            MinecraftVersion);
+                            GetSelectedVersion());
 
                 return versions.FirstOrDefault(
-                    version =>
-                        string.Equals(
-                            version.Id,
-                            versionId,
-                            StringComparison.OrdinalIgnoreCase));
+    version =>
+        string.Equals(
+            version.Id,
+            versionId,
+            StringComparison.OrdinalIgnoreCase));
             }
             catch (Exception ex)
             {
@@ -2669,7 +2850,7 @@ namespace Finland_Client
                     .CheckForUpdateAsync(
                         projectIdOrSlug,
                         installedVersion,
-                        MinecraftVersion);
+                        GetSelectedVersion());
             }
             catch (Exception ex)
             {
@@ -2702,6 +2883,10 @@ namespace Finland_Client
                 {
                     return false;
                 }
+
+                string profileFolder =
+                    _profileManager.GetProfileFolder(
+                        _selectedProfile);
 
                 string modsFolder =
     _profileManager.GetModsFolder(
@@ -3320,24 +3505,6 @@ namespace Finland_Client
             }
         }
 
-        private void InstalledModsTab_Checked(object sender, RoutedEventArgs e)
-        {
-            if (InstalledModsPanel != null)
-                InstalledModsPanel.Visibility = Visibility.Visible;
-
-            if (SearchModsPanel != null)
-                SearchModsPanel.Visibility = Visibility.Collapsed;
-        }
-
-        private void SearchModsTab_Checked(object sender, RoutedEventArgs e)
-        {
-            if (InstalledModsPanel != null)
-                InstalledModsPanel.Visibility = Visibility.Collapsed;
-
-            if (SearchModsPanel != null)
-                SearchModsPanel.Visibility = Visibility.Visible;
-        }
-
         // ============================================
         // DELETE PROFILE
         // ============================================
@@ -3545,9 +3712,14 @@ namespace Finland_Client
         // MICROSOFT LOGIN
         // ============================================
 
-        private async void LoginButton_Click(
-            object sender,
-            RoutedEventArgs e)
+        
+// ============================================
+// MICROSOFT LOGIN
+// ============================================
+
+private async void LoginButton_Click(
+    object sender,
+    RoutedEventArgs e)
         {
             if (_isLoggingIn)
                 return;
@@ -3556,6 +3728,10 @@ namespace Finland_Client
                 true;
 
             LoginButton.IsEnabled =
+                false;
+
+            // ALWAYS lock Play before authentication.
+            PlayButton.IsEnabled =
                 false;
 
             LoginStatusTitle.Text =
@@ -3572,11 +3748,60 @@ namespace Finland_Client
 
                 if (session != null)
                 {
-                    _minecraftSession =
-                        session;
-
                     string username =
                         session.Username;
+
+                    // ========================================
+                    // AUTHORIZED USERS
+                    // ========================================
+
+                    string[] allowedUsers =
+                    {
+                "Zimmy2",
+                "TomaxMC",
+                "AnotherName"
+            };
+
+                    bool authorized =
+                        !string.IsNullOrWhiteSpace(username)
+                        &&
+                        allowedUsers.Contains(
+                            username,
+                            StringComparer.OrdinalIgnoreCase);
+
+                    // ========================================
+                    // NOT AUTHORIZED
+                    // ========================================
+
+                    if (!authorized)
+                    {
+                        _minecraftSession =
+                            null;
+
+                        PlayButton.IsEnabled =
+                            false;
+
+                        LoginStatusTitle.Text =
+                            "Not authorized";
+
+                        LoginStatusDescription.Text =
+                            "This Minecraft account is not authorized to use Finland Client.";
+
+                        MessageBox.Show(
+                            "This Minecraft account is not authorized to use Finland Client.",
+                            "Finland Client",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+
+                        return;
+                    }
+
+                    // ========================================
+                    // AUTHORIZED
+                    // ========================================
+
+                    _minecraftSession =
+                        session;
 
                     if (string.IsNullOrWhiteSpace(
                         username))
@@ -3591,6 +3816,7 @@ namespace Finland_Client
                     await LoadMinecraftHeadAsync(
                         session);
 
+                    // ONLY authorized accounts can enable Play.
                     PlayButton.IsEnabled =
                         true;
 
@@ -3603,14 +3829,14 @@ namespace Finland_Client
                     _minecraftSession =
                         null;
 
+                    PlayButton.IsEnabled =
+                        false;
+
                     LoginStatusTitle.Text =
                         "Sign-in cancelled";
 
                     LoginStatusDescription.Text =
                         "Microsoft authentication was not completed.";
-
-                    PlayButton.IsEnabled =
-                        false;
                 }
             }
             catch (Exception ex)
@@ -3618,30 +3844,36 @@ namespace Finland_Client
                 _minecraftSession =
                     null;
 
+                PlayButton.IsEnabled =
+                    false;
+
                 LoginStatusTitle.Text =
                     "Sign-in failed";
 
                 LoginStatusDescription.Text =
-                    ex.Message;
+                    "Microsoft authentication could not be completed.";
 
-                PlayButton.IsEnabled =
-                    false;
+                Debug.WriteLine(
+                    "Microsoft login error: "
+                    + ex);
 
                 MessageBox.Show(
-                    ex.ToString(),
-                    "Microsoft Login Failed",
+                    "Microsoft login failed.\n\n"
+                    + ex.Message,
+                    "Finland Client",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
             finally
             {
-                LoginButton.IsEnabled =
-                    true;
-
                 _isLoggingIn =
                     false;
+
+                LoginButton.IsEnabled =
+                    true;
             }
         }
+
 
         // ============================================
         // REGISTER BUTTON
@@ -3662,19 +3894,6 @@ namespace Finland_Client
 
         private string GetSelectedVersion()
         {
-            if (VersionSelect.SelectedItem
-                is ComboBoxItem item)
-            {
-                string? content =
-                    item.Content?.ToString();
-
-                if (!string.IsNullOrWhiteSpace(
-                    content))
-                {
-                    return content;
-                }
-            }
-
             return MinecraftVersion;
         }
 
@@ -3682,20 +3901,19 @@ namespace Finland_Client
         // INSTALL FABRIC
         // ============================================
 
-        private async Task<string>
-            InstallFabricAsync(
-                string minecraftVersion)
+        private async Task<string> InstallFabricAsync(
+            string minecraftVersion)
         {
             if (_minecraftLauncher == null)
             {
                 throw new InvalidOperationException(
-                    "Minecraft launcher has not been initialized.");
+                    "The Minecraft launcher has not been initialized.");
             }
 
             MinecraftPath path =
-                new MinecraftPath(
-                    _profileManager.GetGameFolder(
-                        _selectedProfile));
+    new MinecraftPath(
+        _profileManager.GetGameFolder(
+            _selectedProfile));
 
             Directory.CreateDirectory(
                 path.BasePath);
@@ -3750,13 +3968,9 @@ namespace Finland_Client
             return fabricVersion;
         }
 
-        // ============================================
-        // UPDATE PERFORMANCE MODS
-        // ============================================
-
         private async Task InstallPerformanceModsAsync(
-            string minecraftVersion,
-            string modsFolder)
+    string minecraftVersion,
+    string modsFolder)
         {
             HashSet<string> installedProjects =
                 new HashSet<string>(
@@ -3772,10 +3986,10 @@ namespace Finland_Client
                 try
                 {
                     AccountStatusTitle.Text =
-                        "Checking mod updates";
+                        "Updating mods";
 
                     AccountDescription.Text =
-                        $"Checking {projectSlug}...";
+                        $"Checking {projectSlug} for Minecraft {minecraftVersion}...";
 
                     await UpdateModrinthProjectAsync(
                         projectSlug,
@@ -3795,7 +4009,10 @@ namespace Finland_Client
                 "Mods ready";
 
             AccountDescription.Text =
-                "Finland Client mods are up to date.";
+                $"Finland Client mods are ready for Minecraft {minecraftVersion}.";
+
+            Debug.WriteLine(
+                $"FINLAND CLIENT MOD UPDATE COMPLETE: Minecraft {minecraftVersion}");
         }
 
         // ============================================
@@ -3803,40 +4020,51 @@ namespace Finland_Client
         // ============================================
 
         private async Task
-            UpdateModrinthProjectAsync(
-                string projectSlug,
-                string minecraftVersion,
-                string modsFolder,
-                HashSet<string> installedProjects,
-                HashSet<string> installingProjects)
+    UpdateModrinthProjectAsync(
+        string projectSlug,
+        string minecraftVersion,
+        string modsFolder,
+        HashSet<string> installedProjects,
+        HashSet<string> installingProjects)
         {
-            if (installedProjects.Contains(
-                projectSlug))
+            if (string.IsNullOrWhiteSpace(projectSlug))
             {
                 return;
             }
 
-            if (installingProjects.Contains(
-                projectSlug))
+            if (installedProjects.Contains(projectSlug))
             {
                 return;
             }
 
-            installingProjects.Add(
-                projectSlug);
+            if (installingProjects.Contains(projectSlug))
+            {
+                return;
+            }
+
+            installingProjects.Add(projectSlug);
 
             try
             {
+                Directory.CreateDirectory(modsFolder);
+
+                Debug.WriteLine(
+                    $"CHECKING MOD: {projectSlug} | Minecraft: {minecraftVersion}");
+
+                // ========================================
+                // FIND VERSION COMPATIBLE WITH SELECTED MC
+                // ========================================
+
                 ModrinthVersion? latestVersion =
-                    await _modrinthService
-                        .GetLatestVersionAsync(
-                            projectSlug,
-                            minecraftVersion);
+                    await _modrinthService.GetLatestVersionAsync(
+                        projectSlug,
+                        minecraftVersion);
 
                 if (latestVersion == null)
                 {
                     Debug.WriteLine(
-                        $"No compatible Modrinth version found for {projectSlug}.");
+                        $"No compatible Modrinth version found for "
+                        + $"{projectSlug} on Minecraft {minecraftVersion}.");
 
                     return;
                 }
@@ -3886,11 +4114,18 @@ namespace Finland_Client
                     }
                 }
 
+                // ========================================
+                // GET CORRECT JAR
+                // ========================================
+
                 ModrinthFile? selectedFile =
                     latestVersion.GetPrimaryFile();
 
                 if (selectedFile == null)
                 {
+                    Debug.WriteLine(
+                        $"No downloadable JAR found for {projectSlug}.");
+
                     return;
                 }
 
@@ -3902,72 +4137,103 @@ namespace Finland_Client
                         modsFolder,
                         latestFileName);
 
+                // ========================================
+                // FIND OLD VERSIONS OF THIS PROJECT
+                // ========================================
+
                 List<string> existingFiles =
                     FindProjectFiles(
                         projectSlug,
                         modsFolder);
 
-                bool alreadyInstalled =
-                    File.Exists(
-                        latestPath);
+                bool correctVersionInstalled =
+                    File.Exists(latestPath);
 
-                bool latestDisabled =
+                bool correctVersionDisabled =
                     File.Exists(
-                        latestPath
-                        + ".disabled");
+                        latestPath + ".disabled");
 
-                if (alreadyInstalled ||
-                    latestDisabled)
+                // ========================================
+                // REMOVE OLD VERSION
+                // ========================================
+
+                foreach (string oldFile in existingFiles)
                 {
-                    foreach (string oldFile
-                        in existingFiles)
+                    bool isCorrectFile =
+                        string.Equals(
+                            oldFile,
+                            latestPath,
+                            StringComparison.OrdinalIgnoreCase)
+                        ||
+                        string.Equals(
+                            oldFile,
+                            latestPath + ".disabled",
+                            StringComparison.OrdinalIgnoreCase);
+
+                    if (!isCorrectFile)
                     {
-                        bool isLatest =
-                            string.Equals(
-                                oldFile,
-                                latestPath,
-                                StringComparison.OrdinalIgnoreCase)
-                            ||
-                            string.Equals(
-                                oldFile,
-                                latestPath + ".disabled",
-                                StringComparison.OrdinalIgnoreCase);
+                        Debug.WriteLine(
+                            $"Removing old {projectSlug} mod: {oldFile}");
 
-                        if (!isLatest)
-                        {
-                            TryDeleteFile(
-                                oldFile);
-                        }
+                        TryDeleteFile(oldFile);
                     }
+                }
 
+                // ========================================
+                // ALREADY CORRECT VERSION
+                // ========================================
+
+                if (correctVersionInstalled ||
+                    correctVersionDisabled)
+                {
                     installedProjects.Add(
                         projectSlug);
 
+                    Debug.WriteLine(
+                        $"MOD OK: {projectSlug} -> "
+                        + $"{minecraftVersion} -> {latestFileName}");
+
                     return;
                 }
+
+                // ========================================
+                // DOWNLOAD CORRECT VERSION
+                // ========================================
 
                 AccountStatusTitle.Text =
                     "Updating mods";
 
                 AccountDescription.Text =
-                    $"Updating {projectSlug}...";
+                    $"Installing {projectSlug} for Minecraft {minecraftVersion}...";
+
+                Debug.WriteLine(
+                    $"INSTALLING MOD: {projectSlug} | "
+                    + $"Minecraft: {minecraftVersion} | "
+                    + $"Version ID: {latestVersion.Id}");
 
                 string downloadedPath =
-                    await _modrinthService
-                        .InstallVersionAsync(
-                            latestVersion.Id,
-                            modsFolder);
+                    await _modrinthService.InstallVersionAsync(
+                        latestVersion.Id,
+                        modsFolder);
+
+                // ========================================
+                // REMOVE ANY OLD FILES LEFT BEHIND
+                // ========================================
 
                 foreach (string oldFile
-                    in existingFiles)
+                    in FindProjectFiles(
+                        projectSlug,
+                        modsFolder))
                 {
-                    if (!string.Equals(
+                    bool isDownloaded =
+                        string.Equals(
                             oldFile,
                             downloadedPath,
-                            StringComparison.OrdinalIgnoreCase))
+                            StringComparison.OrdinalIgnoreCase);
+
+                    if (!isDownloaded)
                     {
-                        TryDeleteFile(
-                            oldFile);
+                        TryDeleteFile(oldFile);
                     }
                 }
 
@@ -3975,7 +4241,9 @@ namespace Finland_Client
                     projectSlug);
 
                 Debug.WriteLine(
-                    $"FINLAND CLIENT MOD UPDATED: {latestFileName}");
+                    $"FINLAND CLIENT MOD UPDATED: "
+                    + $"{projectSlug} -> {minecraftVersion} "
+                    + $"-> {latestFileName}");
             }
             finally
             {
@@ -4195,13 +4463,15 @@ namespace Finland_Client
             _playTimer.Stop();
         }
 
+
+        
         // ============================================
         // PLAY MINECRAFT
         // ============================================
 
         private async void PlayButton_Click(
             object sender,
-            RoutedEventArgs e)
+           RoutedEventArgs e)
         {
             if (_isLaunchingMinecraft)
                 return;
@@ -4289,19 +4559,29 @@ namespace Finland_Client
                 AccountDescription.Text =
                     $"Fabric is installed for Minecraft {version}.";
 
+                string profileFolder =
+                    _profileManager.GetProfileFolder(
+                        _selectedProfile);
+
                 string modsFolder =
     _profileManager.GetModsFolder(
         _selectedProfile);
 
-                string gameFolder =
-                    _profileManager.GetGameFolder(
-                        _selectedProfile);
+                Directory.CreateDirectory(
+                    modsFolder);
 
-                Directory.CreateDirectory(modsFolder);
+                Debug.WriteLine(
+                    "FINLAND CLIENT PROFILE: "
+                    + profileFolder);
 
-                Debug.WriteLine("FINLAND CLIENT PROFILE: " + _selectedProfile);
-                Debug.WriteLine("FINLAND CLIENT GAME: " + gameFolder);
-                Debug.WriteLine("FINLAND CLIENT MODS: " + modsFolder);
+                Debug.WriteLine(
+                    "FINLAND CLIENT GAME: "
+                    + _profileManager.GetGameFolder(
+                        _selectedProfile));
+
+                Debug.WriteLine(
+                    "FINLAND CLIENT MODS: "
+                    + modsFolder);
 
                 // ========================================
                 // MODRINTH PERFORMANCE MODS
@@ -4328,7 +4608,8 @@ namespace Finland_Client
                     "Applying Finland Client maximum-FPS settings...";
 
                 MinecraftPerformance.ApplySettings(
-    gameFolder);
+                    _profileManager.GetProfileFolder(
+                        _selectedProfile));
 
                 var memory =
                     MinecraftPerformance
@@ -4373,6 +4654,19 @@ namespace Finland_Client
 
                 AccountDescription.Text =
                     $"Launching optimized Fabric {version}...";
+
+                Debug.WriteLine(
+    $"FINLAND CLIENT LAUNCH FOLDER: "
+    + _profileManager.GetProfileFolder(_selectedProfile));
+
+                Debug.WriteLine(
+                    $"FINLAND CLIENT FABRIC VERSION: "
+                    + fabricVersion);
+
+                Debug.WriteLine(
+    "FINLAND CLIENT ACTUAL GAME PATH: "
+    + _profileManager.GetGameFolder(
+        _selectedProfile));
 
                 Process process =
                     await _minecraftLauncher
@@ -4458,6 +4752,48 @@ namespace Finland_Client
         }
 
         // ============================================
+        // INSTALLED MODS TAB
+        // ============================================
+
+        private void InstalledModsTab_Checked(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (InstalledModsPanel != null)
+            {
+                InstalledModsPanel.Visibility =
+                    Visibility.Visible;
+            }
+
+            if (SearchModsPanel != null)
+            {
+                SearchModsPanel.Visibility =
+                    Visibility.Collapsed;
+            }
+        }
+
+        // ============================================
+        // SEARCH MODS TAB
+        // ============================================
+
+        private void SearchModsTab_Checked(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (InstalledModsPanel != null)
+            {
+                InstalledModsPanel.Visibility =
+                    Visibility.Collapsed;
+            }
+
+            if (SearchModsPanel != null)
+            {
+                SearchModsPanel.Visibility =
+                    Visibility.Visible;
+            }
+        }
+
+        // ============================================
         // WINDOW CLOSED
         // ============================================
 
@@ -4475,7 +4811,8 @@ namespace Finland_Client
                 {
                     try
                     {
-                        _minecraftProcess.Exited -= MinecraftProcess_Exited;
+                        _minecraftProcess.Exited -=
+                            MinecraftProcess_Exited;
                     }
                     catch
                     {
@@ -4492,3 +4829,4 @@ namespace Finland_Client
         }
     }
 }
+
