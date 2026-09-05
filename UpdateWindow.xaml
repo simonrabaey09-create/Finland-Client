@@ -1,0 +1,69 @@
+﻿<Window x:Class="Finland_Client.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Finland Client Update"
+        Width="430"
+        Height="250"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#071C2B"
+        WindowStyle="ToolWindow">
+
+    <Grid Margin="25">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Text="Finland Client Update"
+            FontSize="24"
+            FontWeight="Bold"
+            Foreground="White"/>
+
+        <StackPanel Grid.Row="1"
+                    Margin="0,20,0,10">
+
+            <TextBlock
+                Text="A new version of Finland Client is available."
+                FontSize="14"
+                Foreground="#B8DFF2"
+                TextWrapping="Wrap"/>
+
+            <TextBlock
+                x:Name="VersionText"
+                Margin="0,12,0,0"
+                FontSize="13"
+                Foreground="#73B4D5"/>
+
+            <TextBlock
+                Text="Would you like to update now?"
+                Margin="0,10,0,0"
+                FontSize="13"
+                Foreground="White"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+
+            <Button
+                x:Name="LaterButton"
+                Content="LATER"
+                Width="100"
+                Height="36"
+                Margin="0,0,10,0"
+                Click="LaterButton_Click"/>
+
+            <Button
+                x:Name="UpdateButton"
+                Content="UPDATE NOW"
+                Width="120"
+                Height="36"
+                Click="UpdateButton_Click"/>
+        </StackPanel>
+
+    </Grid>
+</Window>

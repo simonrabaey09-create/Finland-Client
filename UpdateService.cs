@@ -109,19 +109,7 @@ namespace Finland_Client
                     "GITHUB RELEASE TAG: "
                     + (release.TagName ?? "(null)"));
 
-                MessageBox.Show(
-    "GitHub tag received:\n\n"
-    + (release.TagName ?? "(null)")
-    + "\n\nGitHub release name:\n"
-    + (release.Name ?? "(null)")
-    + "\n\nAssets:\n"
-    + string.Join(
-        "\n",
-        release.Assets?.Select(a => a.Name)
-        ?? Enumerable.Empty<string>()),
-    "Updater Debug",
-    MessageBoxButton.OK,
-    MessageBoxImage.Information);
+                
 
                 Debug.WriteLine(
                     "GITHUB RELEASE NAME: "
@@ -300,16 +288,14 @@ namespace Finland_Client
                         .FileName
                     ?? "";
 
-                if (string.IsNullOrWhiteSpace(
-                    currentExecutable))
+                if (string.IsNullOrWhiteSpace(currentExecutable))
                 {
                     throw new InvalidOperationException(
                         "Could not determine the current executable path.");
                 }
 
                 string currentDirectory =
-                    Path.GetDirectoryName(
-                        currentExecutable)
+                    Path.GetDirectoryName(currentExecutable)
                     ?? AppContext.BaseDirectory;
 
                 string tempDirectory =
@@ -317,8 +303,7 @@ namespace Finland_Client
                         Path.GetTempPath(),
                         "FinlandClientUpdater");
 
-                Directory.CreateDirectory(
-                    tempDirectory);
+                Directory.CreateDirectory(tempDirectory);
 
                 string newExecutable =
                     Path.Combine(
@@ -331,10 +316,32 @@ namespace Finland_Client
                         "update.cmd");
 
                 Debug.WriteLine(
-                    "DOWNLOADING UPDATE:");
+                    "============================================");
+
+                Debug.WriteLine(
+                    "FINLAND CLIENT UPDATE INSTALLER");
+
+                Debug.WriteLine(
+                    "CURRENT EXE:");
+
+                Debug.WriteLine(
+                    currentExecutable);
+
+                Debug.WriteLine(
+                    "NEW EXE:");
+
+                Debug.WriteLine(
+                    newExecutable);
+
+                Debug.WriteLine(
+                    "DOWNLOAD URL:");
 
                 Debug.WriteLine(
                     update.DownloadUrl);
+
+                // ========================================
+                // DOWNLOAD NEW EXE
+                // ========================================
 
                 using HttpRequestMessage request =
                     new HttpRequestMessage(
@@ -368,77 +375,193 @@ namespace Finland_Client
 
                 destination.Close();
 
-                Debug.WriteLine(
-                    "UPDATE DOWNLOADED TO:");
+                // ========================================
+                // VERIFY DOWNLOAD
+                // ========================================
+
+                if (!File.Exists(newExecutable))
+                {
+                    Debug.WriteLine(
+                        "DOWNLOADED EXE DOES NOT EXIST.");
+
+                    return false;
+                }
+
+                FileInfo downloadedFile =
+                    new FileInfo(newExecutable);
+
+                if (downloadedFile.Length < 1000000)
+                {
+                    Debug.WriteLine(
+                        "DOWNLOADED EXE IS SUSPICIOUSLY SMALL: "
+                        + downloadedFile.Length);
+
+                    return false;
+                }
 
                 Debug.WriteLine(
-                    newExecutable);
+                    "DOWNLOAD SUCCESSFUL.");
+
+                Debug.WriteLine(
+                    "DOWNLOADED SIZE: "
+                    + downloadedFile.Length);
+
+                // ========================================
+                // CREATE UPDATE SCRIPT
+                // ========================================
 
                 string currentExecutableQuoted =
-                    QuoteForCmd(
-                        currentExecutable);
+                    QuoteForCmd(currentExecutable);
 
                 string newExecutableQuoted =
-                    QuoteForCmd(
-                        newExecutable);
+                    QuoteForCmd(newExecutable);
 
                 string script =
                     "@echo off\r\n"
-                    + "setlocal\r\n"
+                    + "setlocal EnableExtensions EnableDelayedExpansion\r\n"
                     + "\r\n"
+                    + "echo ========================================\r\n"
+                    + "echo FINLAND CLIENT UPDATER\r\n"
+                    + "echo ========================================\r\n"
+                    + "\r\n"
+
+                    // Give the launcher time to shut down.
+                    + "timeout /t 2 /nobreak >NUL\r\n"
+                    + "\r\n"
+
+                    // ====================================
+                    // WAIT FOR OLD PROCESS TO CLOSE
+                    // ====================================
+
                     + "echo Waiting for Finland Client to close...\r\n"
                     + "\r\n"
-                    + ":WAIT\r\n"
-                    + "tasklist /FI \"PID eq "
-                    + Process.GetCurrentProcess().Id
+                    + ":WAIT_PROCESS\r\n"
+                    + "tasklist /FI \"IMAGENAME eq "
+                    + Path.GetFileName(currentExecutable)
                     + "\" 2>NUL | find /I \""
-                    + Path.GetFileName(
-                        currentExecutable)
+                    + Path.GetFileName(currentExecutable)
                     + "\" >NUL\r\n"
                     + "if not errorlevel 1 (\r\n"
                     + "    timeout /t 1 /nobreak >NUL\r\n"
-                    + "    goto WAIT\r\n"
+                    + "    goto WAIT_PROCESS\r\n"
                     + ")\r\n"
                     + "\r\n"
-                    + "echo Installing Finland Client update...\r\n"
+
+                    // ====================================
+                    // WAIT A LITTLE LONGER FOR FILE LOCK
+                    // ====================================
+
+                    + "echo Finland Client closed.\r\n"
+                    + "echo Waiting for file lock to release...\r\n"
                     + "\r\n"
-                    + "timeout /t 1 /nobreak >NUL\r\n"
+                    + "timeout /t 2 /nobreak >NUL\r\n"
                     + "\r\n"
+
+                    // ====================================
+                    // REPLACE EXE
+                    // ====================================
+
+                    + "echo Installing update...\r\n"
+                    + "\r\n"
+                    + "set ATTEMPTS=0\r\n"
+                    + "\r\n"
+
+                    + ":COPY_RETRY\r\n"
+                    + "set /A ATTEMPTS+=1\r\n"
+                    + "\r\n"
+
+                    + "echo Update attempt !ATTEMPTS! of 15...\r\n"
+                    + "\r\n"
+
                     + "copy /Y "
                     + newExecutableQuoted
                     + " "
                     + currentExecutableQuoted
-                    + " >NUL\r\n"
+                    + " >NUL 2>NUL\r\n"
                     + "\r\n"
-                    + "if errorlevel 1 (\r\n"
-                    + "    echo Update failed.\r\n"
-                    + "    pause\r\n"
-                    + "    exit /b 1\r\n"
-                    + ")\r\n"
+
+                    + "if not errorlevel 1 goto COPY_SUCCESS\r\n"
                     + "\r\n"
-                    + "echo Starting Finland Client...\r\n"
+
+                    + "if !ATTEMPTS! GEQ 15 goto COPY_FAILED\r\n"
+                    + "\r\n"
+
+                    + "timeout /t 1 /nobreak >NUL\r\n"
+                    + "goto COPY_RETRY\r\n"
+                    + "\r\n"
+
+                    // ====================================
+                    // COPY SUCCESS
+                    // ====================================
+
+                    + ":COPY_SUCCESS\r\n"
+                    + "echo ========================================\r\n"
+                    + "echo UPDATE INSTALLED SUCCESSFULLY\r\n"
+                    + "echo ========================================\r\n"
+                    + "\r\n"
+
+                    + "timeout /t 2 /nobreak >NUL\r\n"
+                    + "\r\n"
+
+                    // ====================================
+                    // START UPDATED CLIENT
+                    // ====================================
+
+                    + "echo Starting updated Finland Client...\r\n"
+                    + "\r\n"
                     + "start \"\" "
                     + currentExecutableQuoted
                     + "\r\n"
                     + "\r\n"
+
+                    // ====================================
+                    // CLEANUP
+                    // ====================================
+
+                    + "timeout /t 2 /nobreak >NUL\r\n"
+                    + "\r\n"
+
                     + "del /Q "
                     + newExecutableQuoted
                     + " >NUL 2>NUL\r\n"
+
                     + "del /Q \"%~f0\" >NUL 2>NUL\r\n"
-                    + "exit /b 0\r\n";
+                    + "exit /b 0\r\n"
+                    + "\r\n"
+
+                    // ====================================
+                    // COPY FAILED
+                    // ====================================
+
+                    + ":COPY_FAILED\r\n"
+                    + "echo ========================================\r\n"
+                    + "echo UPDATE FAILED\r\n"
+                    + "echo ========================================\r\n"
+                    + "echo Could not replace the Finland Client executable.\r\n"
+                    + "echo.\r\n"
+                    + "pause\r\n"
+                    + "exit /b 1\r\n";
 
                 await File.WriteAllTextAsync(
                     updaterScript,
                     script);
 
+                Debug.WriteLine(
+                    "UPDATE SCRIPT CREATED:");
+
+                Debug.WriteLine(
+                    updaterScript);
+
+                // ========================================
+                // START UPDATER
+                // ========================================
+
                 ProcessStartInfo startInfo =
                     new ProcessStartInfo
                     {
-                        FileName =
-                            updaterScript,
+                        FileName = updaterScript,
 
-                        UseShellExecute =
-                            true,
+                        UseShellExecute = true,
 
                         WorkingDirectory =
                             currentDirectory,
@@ -448,8 +571,7 @@ namespace Finland_Client
                     };
 
                 Process? updaterProcess =
-                    Process.Start(
-                        startInfo);
+                    Process.Start(startInfo);
 
                 if (updaterProcess == null)
                 {
@@ -467,7 +589,10 @@ namespace Finland_Client
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT UPDATE INSTALLATION FAILED:");
+                    "============================================");
+
+                Debug.WriteLine(
+                    "FINLAND CLIENT UPDATE INSTALLATION FAILED");
 
                 Debug.WriteLine(
                     ex.ToString());

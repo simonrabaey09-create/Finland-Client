@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -35,6 +36,14 @@ namespace Finland_Client
                 httpClient ??
                 throw new ArgumentNullException(
                     nameof(httpClient));
+
+            // Modrinth recommends identifying API clients.
+            if (!_httpClient.DefaultRequestHeaders.Contains("User-Agent"))
+            {
+                _httpClient.DefaultRequestHeaders.TryAddWithoutValidation(
+                    "User-Agent",
+                    "Finland-Client/1.0");
+            }
         }
 
         // ============================================
@@ -182,6 +191,39 @@ namespace Finland_Client
         }
 
         // ============================================
+        // GET ICON URL
+        //
+        // This is useful for installed mods.
+        // Modrinth's search endpoint already gives
+        // icon_url, but installed mods may need the
+        // project endpoint to obtain it.
+        // ============================================
+
+        public async Task<string>
+            GetIconUrlAsync(
+                string projectIdOrSlug)
+        {
+            if (string.IsNullOrWhiteSpace(
+                    projectIdOrSlug))
+            {
+                return "";
+            }
+
+            try
+            {
+                ModrinthProject? project =
+                    await GetProjectAsync(
+                        projectIdOrSlug);
+
+                return project?.IconUrl ?? "";
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+        // ============================================
         // GET COMPATIBLE VERSIONS
         // ============================================
 
@@ -315,10 +357,6 @@ namespace Finland_Client
                     modsFolder,
                     file.FileName);
 
-            // ========================================
-            // DOWNLOAD
-            // ========================================
-
             byte[] bytes =
                 await _httpClient.GetByteArrayAsync(
                     file.Url);
@@ -331,7 +369,7 @@ namespace Finland_Client
         }
 
         // ============================================
-        // REMOVE MOD BY PROJECT ID / SLUG
+        // REMOVE MOD
         // ============================================
 
         public async Task<bool>
@@ -345,9 +383,18 @@ namespace Finland_Client
                 return false;
             }
 
-            ModrinthProject? project =
-                await GetProjectAsync(
-                    projectIdOrSlug);
+            ModrinthProject? project = null;
+
+            try
+            {
+                project =
+                    await GetProjectAsync(
+                        projectIdOrSlug);
+            }
+            catch
+            {
+                // Continue with local matching.
+            }
 
             string slug =
                 project?.Slug
@@ -419,8 +466,8 @@ namespace Finland_Client
                 }
                 catch
                 {
-                    // Do not stop removing
-                    // other matching files.
+                    // Do not stop removing other
+                    // matching files.
                 }
             }
 
@@ -663,7 +710,7 @@ namespace Finland_Client
                     DateModified =
                         GetString(
                             root,
-                            "date_published"),
+                            "date_modified"),
 
                     VersionType =
                         GetString(

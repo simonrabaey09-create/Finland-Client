@@ -1,10 +1,10 @@
-﻿using CmlLib.Core.Auth;
+﻿using CmlLib.Core;
+using CmlLib.Core.Auth;
 using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 using CmlLib.Core.Version;
 using Finland_Client;
 using Microsoft.Win32;
-using CmlLib.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -12,6 +12,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection.Metadata;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -23,6 +24,8 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace Finland_Client
 {
@@ -183,8 +186,7 @@ namespace Finland_Client
             // WINDOW EVENTS
             // ========================================
 
-            Loaded +=
-                MainWindow_Loaded;
+            
 
             SizeChanged +=
                 MainWindow_SizeChanged;
@@ -390,14 +392,26 @@ namespace Finland_Client
 
         // your existing MainWindow_Loaded code...
 
-       
 
 
-// ============================================
-// WINDOW LOADED
-// ============================================
 
-private async void MainWindow_Loaded(
+        private string GetClientVersion()
+        {
+            return
+                System.Reflection.Assembly
+                    .GetExecutingAssembly()
+                    .GetName()
+                    .Version?
+                    .ToString(3)
+                ?? "Unknown";
+        }
+
+
+        // ============================================
+        // WINDOW LOADED
+        // ============================================
+
+        private async void MainWindow_Loaded(
     object sender,
     RoutedEventArgs e)
         {
@@ -413,6 +427,11 @@ private async void MainWindow_Loaded(
             BackgroundToggle.Unchecked +=
                 BackgroundToggle_Changed;
 
+
+            ClientVersionText.Text =
+    "Finland Client v" +
+    GetClientVersion();
+
             // ========================================
             // ALWAYS START LOCKED
             // ========================================
@@ -426,10 +445,16 @@ private async void MainWindow_Loaded(
             try
             {
                 UpdateService updateService =
-    new UpdateService(_httpClient);
+                    new UpdateService(_httpClient);
 
                 UpdateInfo? update =
                     await updateService.CheckForUpdateAsync();
+
+                Debug.WriteLine(
+                    "FINLAND UPDATER RESULT: "
+                    + (update == null
+                        ? "NO UPDATE"
+                        : $"UPDATE FOUND {update.CurrentVersion} -> {update.LatestVersion}"));
 
                 if (update != null)
                 {
@@ -449,43 +474,77 @@ private async void MainWindow_Loaded(
 
                     if (result == MessageBoxResult.Yes)
                     {
+                        AccountStatusTitle.Text =
+                            "Updating Finland Client";
+
+                        AccountDescription.Text =
+                            "Downloading version "
+                            + update.LatestVersion
+                            + "...";
+
                         bool started =
-                            await updateService.DownloadAndInstallAsync(update);
+                            await updateService.DownloadAndInstallAsync(
+                                update);
 
                         if (started)
                         {
                             Application.Current.Shutdown();
                             return;
                         }
+
+                        MessageBox.Show(
+                            "Finland Client could not install the update.",
+                            "Finland Client",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                // An updater failure must never stop the launcher.
+                Debug.WriteLine(
+                    "Finland Client updater error: "
+                    + ex);
+            }
 
-                // ========================================
-                // NORMAL STARTUP
-                // ========================================
+            // ========================================
+            // NORMAL STARTUP
+            // ========================================
 
-                try
+            try
+            {
+                List<string> profiles =
+                    _profileManager.GetProfiles();
+
+                if (!profiles.Contains(
+                        "Default",
+                        StringComparer.OrdinalIgnoreCase))
                 {
-                    // profiles
-                    // launcher
-                    // animations
-                    // sign-in
+                    _profileManager.CreateProfile(
+                        "Default");
                 }
-                catch (Exception ex)
+
+                _selectedProfile =
+                    "Default";
+
+                UpdateMinecraftLauncher();
+
+                _lastSnowUpdate =
+                    DateTime.UtcNow;
+
+                UpdateCross();
+
+                StartFinlandAnimations();
+
+                if (SnowCanvas != null)
                 {
-                    Debug.WriteLine(
-                        "MainWindow_Loaded error: "
-                        + ex);
+                    SnowCanvas.StartSnow();
+                }
 
-                    _minecraftSession = null;
-
-                    try
-                    {
-                        PlayButton.IsEnabled = false;
-                    }
-                    catch
-                    {
-                    }
+                if (_snowEnabled)
+                {
+                    _snowTimer.Start();
                 }
 
                 // ========================================
@@ -515,9 +574,15 @@ private async void MainWindow_Loaded(
                     {
                 "Zimmy2",
                 "TomaxMC",
-                "ReflexMeow_"
+                "nick1xd",
+                "ReflexMeow_",
+                "Magle1407",
+                "Kleerhang3r",
+                "romigkoenkle",
+                "Wafell_",
+                "zappaloe"
             };
-
+                   
                     bool authorized =
                         !string.IsNullOrWhiteSpace(username)
                         &&
@@ -561,6 +626,7 @@ private async void MainWindow_Loaded(
                     await LoadMinecraftHeadAsync(
                         cachedSession);
 
+                    // ONLY authorized users reach here.
                     PlayButton.IsEnabled = true;
                 }
                 catch (Exception ex)
@@ -590,6 +656,7 @@ private async void MainWindow_Loaded(
                 }
             }
         }
+
 
 
 
@@ -2322,95 +2389,94 @@ private void StartFinlandAnimations()
 
     ModsList.Children.Add(
         card);
-}
+        }
 
 // ============================================
 // LOAD INSTALLED MOD ICON
 // ============================================
 
+
 private async Task LoadInstalledModIconAsync(
     string projectSlug,
     string displayName,
     Image modIcon)
-{
-    try
-    {
-        if (string.IsNullOrWhiteSpace(
-            projectSlug))
         {
-            return;
-        }
-
-        List<ModrinthSearchResult> results =
-            await _modrinthService.SearchModsAsync(
-                projectSlug,
-                GetSelectedVersion());
-
-        ModrinthSearchResult? result =
-            results.FirstOrDefault(
-                x =>
-                    string.Equals(
-                        x.ProjectId,
-                        projectSlug,
-                        StringComparison.OrdinalIgnoreCase)
-                    ||
-                    string.Equals(
-                        x.Slug,
-                        projectSlug,
-                        StringComparison.OrdinalIgnoreCase));
-
-        if (result == null ||
-            string.IsNullOrWhiteSpace(
-                result.IconUrl))
-        {
-            return;
-        }
-
-        using HttpResponseMessage response =
-            await _httpClient.GetAsync(
-                result.IconUrl);
-
-        response.EnsureSuccessStatusCode();
-
-        byte[] imageBytes =
-            await response.Content
-                .ReadAsByteArrayAsync();
-
-        using MemoryStream stream =
-            new MemoryStream(
-                imageBytes);
-
-        BitmapImage bitmap =
-            new BitmapImage();
-
-        bitmap.BeginInit();
-
-        bitmap.CacheOption =
-            BitmapCacheOption.OnLoad;
-
-        bitmap.StreamSource =
-            stream;
-
-        bitmap.EndInit();
-
-        bitmap.Freeze();
-
-        await Dispatcher.InvokeAsync(
-            () =>
+            try
             {
-                modIcon.Source =
-                    bitmap;
-            });
-    }
-    catch (Exception ex)
-    {
-        Debug.WriteLine(
-            "Could not load installed mod icon for "
-            + displayName
-            + ": "
-            + ex.Message);
-    }
-}
+                if (string.IsNullOrWhiteSpace(projectSlug))
+                {
+                    return;
+                }
+
+                string url =
+                    "https://api.modrinth.com/v2/project/"
+                    + Uri.EscapeDataString(projectSlug);
+
+                string json =
+                    await _httpClient.GetStringAsync(url);
+
+                using JsonDocument document =
+                    JsonDocument.Parse(json);
+
+                JsonElement root =
+                    document.RootElement;
+
+                if (!root.TryGetProperty(
+                        "icon_url",
+                        out JsonElement iconElement))
+                {
+                    return;
+                }
+
+                string? iconUrl =
+                    iconElement.GetString();
+
+                if (string.IsNullOrWhiteSpace(iconUrl))
+                {
+                    return;
+                }
+
+                using HttpResponseMessage response =
+                    await _httpClient.GetAsync(iconUrl);
+
+                response.EnsureSuccessStatusCode();
+
+                byte[] imageBytes =
+                    await response.Content.ReadAsByteArrayAsync();
+
+                using MemoryStream stream =
+                    new MemoryStream(imageBytes);
+
+                BitmapImage bitmap =
+                    new BitmapImage();
+
+                bitmap.BeginInit();
+
+                bitmap.CacheOption =
+                    BitmapCacheOption.OnLoad;
+
+                bitmap.StreamSource =
+                    stream;
+
+                bitmap.EndInit();
+
+                bitmap.Freeze();
+
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    modIcon.Source = bitmap;
+                });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(
+                    "Could not load installed mod icon for "
+                    + displayName
+                    + ": "
+                    + ex.Message);
+            }
+        }
+
 
 // ============================================
 // ENABLE / DISABLE MOD
@@ -3746,65 +3812,17 @@ private async void LoginButton_Click(
                     await _authService
                         .LoginInteractivelyAsync();
 
+               
+
                 if (session != null)
                 {
                     string username =
                         session.Username;
 
-                    // ========================================
-                    // AUTHORIZED USERS
-                    // ========================================
-
-                    string[] allowedUsers =
-                    {
-                "Zimmy2",
-                "TomaxMC",
-                "AnotherName"
-            };
-
-                    bool authorized =
-                        !string.IsNullOrWhiteSpace(username)
-                        &&
-                        allowedUsers.Contains(
-                            username,
-                            StringComparer.OrdinalIgnoreCase);
-
-                    // ========================================
-                    // NOT AUTHORIZED
-                    // ========================================
-
-                    if (!authorized)
-                    {
-                        _minecraftSession =
-                            null;
-
-                        PlayButton.IsEnabled =
-                            false;
-
-                        LoginStatusTitle.Text =
-                            "Not authorized";
-
-                        LoginStatusDescription.Text =
-                            "This Minecraft account is not authorized to use Finland Client.";
-
-                        MessageBox.Show(
-                            "This Minecraft account is not authorized to use Finland Client.",
-                            "Finland Client",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
-
-                        return;
-                    }
-
-                    // ========================================
-                    // AUTHORIZED
-                    // ========================================
-
                     _minecraftSession =
                         session;
 
-                    if (string.IsNullOrWhiteSpace(
-                        username))
+                    if (string.IsNullOrWhiteSpace(username))
                     {
                         username =
                             "Minecraft Player";
@@ -3816,7 +3834,6 @@ private async void LoginButton_Click(
                     await LoadMinecraftHeadAsync(
                         session);
 
-                    // ONLY authorized accounts can enable Play.
                     PlayButton.IsEnabled =
                         true;
 
@@ -3824,7 +3841,8 @@ private async void LoginButton_Click(
                         this,
                         new RoutedEventArgs());
                 }
-                else
+                
+        else
                 {
                     _minecraftSession =
                         null;
@@ -3873,6 +3891,8 @@ private async void LoginButton_Click(
                     true;
             }
         }
+
+
 
 
         // ============================================

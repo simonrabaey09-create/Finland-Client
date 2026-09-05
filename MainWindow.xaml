@@ -1,83 +1,220 @@
-<Window x:Class="Finland_Client.MainWindow"
-     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-     xmlns:local="clr-namespace:Finland_Client"
-     Title="Finland Client"
-     Width="1100"
-     Height="700"
-     MinWidth="850"
-     MinHeight="600"
-     WindowStyle="SingleBorderWindow"
-     ResizeMode="CanMinimize"
-     WindowStartupLocation="CenterScreen"
-     Background="#020A16"
-     Foreground="White"
-     Loaded="MainWindow_Loaded">
+﻿<Window x:Class="Finland_Client.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Finland_Client"
+        Title="Finland Client"
+        Width="1200"
+        Height="750"
+        MinWidth="950"
+        MinHeight="600"
+        WindowStyle="SingleBorderWindow"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#020A16"
+        Foreground="White"
+        Loaded="MainWindow_Loaded">
 
     <Window.Resources>
 
-        <SolidColorBrush x:Key="PanelBackground" Color="#C5051C31"/>
-        <SolidColorBrush x:Key="PanelBorder" Color="#1C9BD7F5"/>
+        <!-- ========================================================= -->
+        <!-- COLORS -->
+        <!-- ========================================================= -->
+
+        <SolidColorBrush x:Key="SidebarBackground" Color="#E8051729"/>
+        <SolidColorBrush x:Key="PanelBackground" Color="#D9081D32"/>
+        <SolidColorBrush x:Key="PanelBorder" Color="#328FD0EA"/>
         <SolidColorBrush x:Key="Blue" Color="#1769A4"/>
         <SolidColorBrush x:Key="LightBlue" Color="#8BDCFD"/>
 
-        <!-- NAV BUTTON -->
-        <Style x:Key="NavButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#7FA0B5"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="18,0"/>
-            <Setter Property="Margin" Value="3,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
+        <!-- ========================================================= -->
+        <!-- SCROLLBAR -->
+        <!-- ========================================================= -->
+
+        <Style TargetType="ScrollBar">
+
+            <Setter Property="Background"
+                    Value="Transparent"/>
+
+            <Setter Property="Width"
+                    Value="8"/>
 
             <Setter Property="Template">
+
                 <Setter.Value>
+
+                    <ControlTemplate TargetType="ScrollBar">
+
+                        <Grid Background="Transparent">
+
+                            <Track x:Name="PART_Track"
+                                   IsDirectionReversed="True">
+
+                                <Track.Thumb>
+
+                                    <Thumb>
+
+                                        <Thumb.Template>
+
+                                            <ControlTemplate TargetType="Thumb">
+
+                                                <Border
+                                                    Background="#557FB4CC"
+                                                    CornerRadius="4"
+                                                    Margin="1"/>
+
+                                            </ControlTemplate>
+
+                                        </Thumb.Template>
+
+                                    </Thumb>
+
+                                </Track.Thumb>
+
+                            </Track>
+
+                        </Grid>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+
+            </Setter>
+
+        </Style>
+
+        <!-- ========================================================= -->
+        <!-- SIDEBAR BUTTON -->
+        <!-- ========================================================= -->
+
+        <Style x:Key="SidebarButton"
+               TargetType="Button">
+
+            <Setter Property="Foreground"
+                    Value="#7899AD"/>
+
+            <Setter Property="Background"
+                    Value="Transparent"/>
+
+            <Setter Property="BorderBrush"
+                    Value="Transparent"/>
+
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+
+            <Setter Property="Height"
+                    Value="48"/>
+
+            <Setter Property="Margin"
+                    Value="0,4"/>
+
+            <Setter Property="Padding"
+                    Value="16,0"/>
+
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Left"/>
+
+            <Setter Property="FontSize"
+                    Value="11"/>
+
+            <Setter Property="FontWeight"
+                    Value="Bold"/>
+
+            <Setter Property="Cursor"
+                    Value="Hand"/>
+
+            <Setter Property="Template">
+
+                <Setter.Value>
+
                     <ControlTemplate TargetType="Button">
+
                         <Border
+                            x:Name="ButtonBorder"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="14">
+                            CornerRadius="12">
 
                             <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"
+                                Margin="{TemplateBinding Padding}"/>
 
                         </Border>
+
                     </ControlTemplate>
+
                 </Setter.Value>
+
             </Setter>
 
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Foreground" Value="White"/>
-                    <Setter Property="Background" Value="#38205F8A"/>
-                    <Setter Property="BorderBrush" Value="#149BD7F5"/>
+
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+
+                    <Setter Property="Foreground"
+                            Value="White"/>
+
+                    <Setter Property="Background"
+                            Value="#48205F8A"/>
+
+                    <Setter Property="BorderBrush"
+                            Value="#329BD7F5"/>
+
                 </Trigger>
+
+                <Trigger Property="IsPressed"
+                         Value="True">
+
+                    <Setter Property="Background"
+                            Value="#60206D99"/>
+
+                </Trigger>
+
             </Style.Triggers>
+
         </Style>
 
+        <!-- ========================================================= -->
         <!-- PLAY BUTTON -->
-        <Style x:Key="PlayButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#E01570AB"/>
-            <Setter Property="BorderBrush" Value="#309BDCF5"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
+        <!-- ========================================================= -->
+
+        <Style x:Key="PlayButton"
+               TargetType="Button">
+
+            <Setter Property="Foreground"
+                    Value="White"/>
+
+            <Setter Property="Background"
+                    Value="#E01570AB"/>
+
+            <Setter Property="BorderBrush"
+                    Value="#409BDCF5"/>
+
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+
+            <Setter Property="FontSize"
+                    Value="18"/>
+
+            <Setter Property="FontWeight"
+                    Value="Bold"/>
+
+            <Setter Property="Cursor"
+                    Value="Hand"/>
 
             <Setter Property="Template">
+
                 <Setter.Value>
+
                     <ControlTemplate TargetType="Button">
+
                         <Border
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="20"
+                            CornerRadius="18"
                             Padding="20">
 
                             <ContentPresenter
@@ -85,72 +222,163 @@
                                 VerticalAlignment="Center"/>
 
                         </Border>
+
                     </ControlTemplate>
+
                 </Setter.Value>
+
             </Setter>
 
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#F01982C2"/>
-                    <Setter Property="BorderBrush" Value="#509BDCF5"/>
+
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+
+                    <Setter Property="Background"
+                            Value="#F01982C2"/>
+
+                    <Setter Property="BorderBrush"
+                            Value="#709BDCF5"/>
+
                 </Trigger>
 
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.42"/>
+                <Trigger Property="IsPressed"
+                         Value="True">
+
+                    <Setter Property="Background"
+                            Value="#C0146094"/>
+
                 </Trigger>
+
+                <Trigger Property="IsEnabled"
+                         Value="False">
+
+                    <Setter Property="Opacity"
+                            Value="0.42"/>
+
+                </Trigger>
+
             </Style.Triggers>
+
         </Style>
 
+        <!-- ========================================================= -->
         <!-- SECONDARY BUTTON -->
-        <Style x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#D9EFF9"/>
-            <Setter Property="Background" Value="#8C072239"/>
-            <Setter Property="BorderBrush" Value="#1E8CD2EF"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
+        <!-- ========================================================= -->
+
+        <Style x:Key="SecondaryButton"
+               TargetType="Button">
+
+            <Setter Property="Foreground"
+                    Value="#D9EFF9"/>
+
+            <Setter Property="Background"
+                    Value="#A8072942"/>
+
+            <Setter Property="BorderBrush"
+                    Value="#398CD2EF"/>
+
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+
+            <Setter Property="FontSize"
+                    Value="11"/>
+
+            <Setter Property="FontWeight"
+                    Value="Bold"/>
+
+            <Setter Property="Cursor"
+                    Value="Hand"/>
 
             <Setter Property="Template">
+
                 <Setter.Value>
+
                     <ControlTemplate TargetType="Button">
+
                         <Border
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="15">
+                            CornerRadius="12">
 
                             <ContentPresenter
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"/>
 
                         </Border>
+
                     </ControlTemplate>
+
                 </Setter.Value>
+
             </Setter>
 
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#B51B5D86"/>
-                    <Setter Property="Foreground" Value="White"/>
+
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+
+                    <Setter Property="Background"
+                            Value="#D01B5D86"/>
+
+                    <Setter Property="Foreground"
+                            Value="White"/>
+
+                    <Setter Property="BorderBrush"
+                            Value="#669DE2F7"/>
+
                 </Trigger>
+
+                <Trigger Property="IsPressed"
+                         Value="True">
+
+                    <Setter Property="Background"
+                            Value="#B014547B"/>
+
+                </Trigger>
+
             </Style.Triggers>
+
         </Style>
 
-        <!-- MODS TAB BUTTON -->
-        <Style x:Key="ModsTabButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#7FA0B5"/>
-            <Setter Property="Background" Value="#5708273E"/>
-            <Setter Property="BorderBrush" Value="#1482C8E8"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
+        <!-- ========================================================= -->
+        <!-- MOD TAB -->
+        <!-- ========================================================= -->
+
+        <Style x:Key="ModsTabButton"
+               TargetType="RadioButton">
+
+            <Setter Property="Foreground"
+                    Value="#7FA0B5"/>
+
+            <Setter Property="Background"
+                    Value="#6508273E"/>
+
+            <Setter Property="BorderBrush"
+                    Value="#2C82C8E8"/>
+
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+
+            <Setter Property="FontSize"
+                    Value="10"/>
+
+            <Setter Property="FontWeight"
+                    Value="Bold"/>
+
+            <Setter Property="Cursor"
+                    Value="Hand"/>
+
+            <Setter Property="Margin"
+                    Value="0,0,8,0"/>
 
             <Setter Property="Template">
+
                 <Setter.Value>
+
                     <ControlTemplate TargetType="RadioButton">
+
                         <Border
                             x:Name="TabBorder"
                             Background="{TemplateBinding Background}"
@@ -167,89 +395,148 @@
 
                         <ControlTemplate.Triggers>
 
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter
-                                    TargetName="TabBorder"
-                                    Property="Background"
-                                    Value="#8C1769A4"/>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
 
-                                <Setter
-                                    TargetName="TabBorder"
-                                    Property="BorderBrush"
-                                    Value="#668DE2F7"/>
+                                <Setter TargetName="TabBorder"
+                                        Property="Background"
+                                        Value="#A81769A4"/>
 
-                                <Setter
-                                    Property="Foreground"
-                                    Value="White"/>
+                                <Setter TargetName="TabBorder"
+                                        Property="BorderBrush"
+                                        Value="#708DE2F7"/>
+
+                                <Setter Property="Foreground"
+                                        Value="White"/>
+
                             </Trigger>
 
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter
-                                    TargetName="TabBorder"
-                                    Property="Background"
-                                    Value="#E01769A4"/>
+                            <Trigger Property="IsChecked"
+                                     Value="True">
 
-                                <Setter
-                                    TargetName="TabBorder"
-                                    Property="BorderBrush"
-                                    Value="#7B9DEBFF"/>
+                                <Setter TargetName="TabBorder"
+                                        Property="Background"
+                                        Value="#E01769A4"/>
 
-                                <Setter
-                                    Property="Foreground"
-                                    Value="White"/>
+                                <Setter TargetName="TabBorder"
+                                        Property="BorderBrush"
+                                        Value="#8B9DEBFF"/>
+
+                                <Setter Property="Foreground"
+                                        Value="White"/>
+
                             </Trigger>
 
                         </ControlTemplate.Triggers>
 
                     </ControlTemplate>
+
                 </Setter.Value>
+
             </Setter>
+
         </Style>
 
-        <!-- GLASS COMBOBOX -->
-        <Style x:Key="GlassComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="#E9F8FF"/>
-            <Setter Property="Background" Value="#D90A2942"/>
-            <Setter Property="BorderBrush" Value="#3A55B9DD"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
+        <!-- ========================================================= -->
+        <!-- COMBOBOX -->
+        <!-- ========================================================= -->
+
+        <Style x:Key="GlassComboBox"
+               TargetType="ComboBox">
+
+            <Setter Property="Foreground"
+                    Value="#E9F8FF"/>
+
+            <Setter Property="Background"
+                    Value="#E20A2942"/>
+
+            <Setter Property="BorderBrush"
+                    Value="#438FD0F0"/>
+
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+
+            <Setter Property="FontSize"
+                    Value="11"/>
+
+            <Setter Property="FontWeight"
+                    Value="Bold"/>
+
+            <Setter Property="Padding"
+                    Value="12,0"/>
+
+            <Setter Property="Cursor"
+                    Value="Hand"/>
+
+            <Setter Property="ItemContainerStyle">
+
+                <Setter.Value>
+
+                    <Style TargetType="ComboBoxItem">
+
+                        <Setter Property="Foreground"
+                                Value="#DDF5FF"/>
+
+                        <Setter Property="Background"
+                                Value="#102F4A"/>
+
+                        <Setter Property="Padding"
+                                Value="12,9"/>
+
+                        <Setter Property="Margin"
+                                Value="2"/>
+
+                        <Setter Property="FontSize"
+                                Value="11"/>
+
+                        <Setter Property="FontWeight"
+                                Value="Bold"/>
+
+                    </Style>
+
+                </Setter.Value>
+
+            </Setter>
 
             <Setter Property="Template">
+
                 <Setter.Value>
+
                     <ControlTemplate TargetType="ComboBox">
+
                         <Grid>
 
                             <Border
-                                x:Name="GlassBorder"
+                                x:Name="ComboBorder"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="13">
+                                CornerRadius="11">
 
                                 <Grid>
 
                                     <Grid.ColumnDefinitions>
+
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="30"/>
+
                                     </Grid.ColumnDefinitions>
 
                                     <ContentPresenter
                                         Grid.Column="0"
-                                        Margin="13,0,5,0"
+                                        Margin="12,0,4,0"
                                         VerticalAlignment="Center"
                                         HorizontalAlignment="Left"
                                         Content="{TemplateBinding SelectionBoxItem}"
-                                        ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                        ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                                        TextElement.Foreground="{TemplateBinding Foreground}"
+                                        TextElement.FontSize="{TemplateBinding FontSize}"
+                                        TextElement.FontWeight="{TemplateBinding FontWeight}"/>
 
                                     <Border
                                         Grid.Column="1"
-                                        Margin="1"
-                                        CornerRadius="0,12,12,0"
-                                        Background="#30115A82">
+                                        Background="#45176FA3"
+                                        CornerRadius="0,10,10,0"
+                                        Margin="1">
 
                                         <Path
                                             Width="9"
@@ -265,25 +552,48 @@
 
                             </Border>
 
+                            <ToggleButton
+                                x:Name="DropDownButton"
+                                Focusable="False"
+                                ClickMode="Press"
+                                IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                Background="Transparent"
+                                BorderThickness="0">
+
+                                <ToggleButton.Template>
+
+                                    <ControlTemplate TargetType="ToggleButton">
+
+                                        <Border
+                                            Background="Transparent"
+                                            BorderThickness="0"/>
+
+                                    </ControlTemplate>
+
+                                </ToggleButton.Template>
+
+                            </ToggleButton>
+
                             <Popup
                                 x:Name="PART_Popup"
                                 AllowsTransparency="True"
                                 Placement="Bottom"
                                 PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
                                 IsOpen="{TemplateBinding IsDropDownOpen}"
+                                StaysOpen="False"
                                 PopupAnimation="Fade">
 
                                 <Border
-                                    Margin="0,7,0,0"
+                                    Margin="0,6,0,0"
                                     Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                     Background="#F20A2035"
-                                    BorderBrush="#4A55C7E8"
+                                    BorderBrush="#4A9BD7F5"
                                     BorderThickness="1"
-                                    CornerRadius="14"
+                                    CornerRadius="12"
                                     Padding="5">
 
                                     <ScrollViewer
-                                        MaxHeight="150"
+                                        MaxHeight="170"
                                         VerticalScrollBarVisibility="Auto">
 
                                         <ItemsPresenter/>
@@ -298,154 +608,145 @@
 
                         <ControlTemplate.Triggers>
 
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter
-                                    TargetName="GlassBorder"
-                                    Property="Background"
-                                    Value="#ED0E3554"/>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
 
-                                <Setter
-                                    TargetName="GlassBorder"
-                                    Property="BorderBrush"
-                                    Value="#668DE2F7"/>
+                                <Setter TargetName="ComboBorder"
+                                        Property="Background"
+                                        Value="#EE0E3554"/>
+
+                                <Setter TargetName="ComboBorder"
+                                        Property="BorderBrush"
+                                        Value="#668DE2F7"/>
+
                             </Trigger>
 
-                            <Trigger Property="IsDropDownOpen" Value="True">
-                                <Setter
-                                    TargetName="GlassBorder"
-                                    Property="Background"
-                                    Value="#F20E3554"/>
+                            <Trigger Property="IsDropDownOpen"
+                                     Value="True">
 
-                                <Setter
-                                    TargetName="GlassBorder"
-                                    Property="BorderBrush"
-                                    Value="#7B9DEBFF"/>
-                            </Trigger>
+                                <Setter TargetName="ComboBorder"
+                                        Property="Background"
+                                        Value="#F20E3554"/>
 
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter
-                                    TargetName="GlassBorder"
-                                    Property="Opacity"
-                                    Value="0.45"/>
+                                <Setter TargetName="ComboBorder"
+                                        Property="BorderBrush"
+                                        Value="#8BDCFD"/>
+
                             </Trigger>
 
                         </ControlTemplate.Triggers>
 
                     </ControlTemplate>
+
                 </Setter.Value>
+
             </Setter>
+
         </Style>
 
-        <!-- GLASS COMBOBOX ITEM -->
-        <Style x:Key="GlassComboBoxItem" TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="#DDF5FF"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Padding" Value="12,10"/>
-            <Setter Property="Margin" Value="2"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
+        <Style x:Key="VersionComboBox"
+               TargetType="ComboBox"
+               BasedOn="{StaticResource GlassComboBox}">
+
+            <Setter Property="Width"
+                    Value="150"/>
+
+            <Setter Property="Height"
+                    Value="40"/>
+
+        </Style>
+
+        <!-- ========================================================= -->
+        <!-- CHECKBOX -->
+        <!-- ========================================================= -->
+
+        <Style TargetType="CheckBox">
+
+            <Setter Property="Cursor"
+                    Value="Hand"/>
 
             <Setter Property="Template">
+
                 <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
 
-                        <Border
-                            x:Name="ItemBorder"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="9"
-                            Padding="{TemplateBinding Padding}">
+                    <ControlTemplate TargetType="CheckBox">
 
-                            <ContentPresenter
-                                VerticalAlignment="Center"/>
+                        <Grid Width="42"
+                              Height="22">
 
-                        </Border>
+                            <Border
+                                x:Name="SwitchTrack"
+                                Background="#35172A3D"
+                                BorderBrush="#397FA8C4"
+                                BorderThickness="1"
+                                CornerRadius="11"/>
+
+                            <Ellipse
+                                x:Name="SwitchKnob"
+                                Width="16"
+                                Height="16"
+                                HorizontalAlignment="Left"
+                                Margin="3"
+                                Fill="#7293A6"/>
+
+                        </Grid>
 
                         <ControlTemplate.Triggers>
 
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter
-                                    TargetName="ItemBorder"
-                                    Property="Background"
-                                    Value="#CC1769A4"/>
+                            <Trigger Property="IsChecked"
+                                     Value="True">
 
-                                <Setter
-                                    Property="Foreground"
-                                    Value="White"/>
+                                <Setter TargetName="SwitchTrack"
+                                        Property="Background"
+                                        Value="#D01769A4"/>
+
+                                <Setter TargetName="SwitchTrack"
+                                        Property="BorderBrush"
+                                        Value="#6B9DEBFF"/>
+
+                                <Setter TargetName="SwitchKnob"
+                                        Property="HorizontalAlignment"
+                                        Value="Right"/>
+
+                                <Setter TargetName="SwitchKnob"
+                                        Property="Fill"
+                                        Value="#F4FCFF"/>
+
                             </Trigger>
 
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter
-                                    TargetName="ItemBorder"
-                                    Property="Background"
-                                    Value="#E01A75AD"/>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
 
-                                <Setter
-                                    Property="Foreground"
-                                    Value="White"/>
+                                <Setter TargetName="SwitchTrack"
+                                        Property="BorderBrush"
+                                        Value="#719DEBFF"/>
+
                             </Trigger>
 
                         </ControlTemplate.Triggers>
 
                     </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- NORMAL COMBOBOX -->
-        <Style TargetType="ComboBox">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#A4124464"/>
-            <Setter Property="BorderBrush" Value="#2187CDEA"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="FontSize" Value="11"/>
-
-            <Setter Property="ItemContainerStyle">
-                <Setter.Value>
-
-                    <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="White"/>
-                        <Setter Property="Background" Value="#102F4A"/>
-                        <Setter Property="Padding" Value="10,7"/>
-
-                        <Style.Triggers>
-
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter
-                                    Property="Background"
-                                    Value="#1769A4"/>
-
-                                <Setter
-                                    Property="Foreground"
-                                    Value="White"/>
-                            </Trigger>
-
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter
-                                    Property="Background"
-                                    Value="#1769A4"/>
-
-                                <Setter
-                                    Property="Foreground"
-                                    Value="White"/>
-                            </Trigger>
-
-                        </Style.Triggers>
-
-                    </Style>
 
                 </Setter.Value>
+
             </Setter>
+
         </Style>
 
     </Window.Resources>
 
+    <!-- ============================================================= -->
+    <!-- ROOT -->
+    <!-- ============================================================= -->
+
     <Grid>
 
         <!-- BACKGROUND -->
+
         <Grid>
+
             <Grid.Background>
+
                 <RadialGradientBrush
                     Center="0.48,0.42"
                     RadiusX="0.75"
@@ -464,10 +765,15 @@
                         Offset="1"/>
 
                 </RadialGradientBrush>
+
             </Grid.Background>
+
         </Grid>
 
+        <!-- ========================================================= -->
         <!-- FINLAND CROSS -->
+        <!-- ========================================================= -->
+
         <Canvas
             x:Name="CrossCanvas"
             Panel.ZIndex="0"
@@ -503,7 +809,10 @@
 
         </Canvas>
 
-        <!-- BACKGROUND SNOW -->
+        <!-- ========================================================= -->
+        <!-- SNOW -->
+        <!-- ========================================================= -->
+
         <local:SnowCanvasControl
             x:Name="SnowCanvas"
             Panel.ZIndex="2"
@@ -511,1565 +820,1679 @@
             VerticalAlignment="Stretch"
             IsHitTestVisible="False"/>
 
-        <!-- TOP BAR -->
-        <Border
-            x:Name="TopBar"
-            Height="76"
-            Margin="24,22,24,0"
-            VerticalAlignment="Top"
-            Panel.ZIndex="20"
-            CornerRadius="20"
-            BorderThickness="1"
-            BorderBrush="#1C9BD7F5"
-            Background="#C2051C31">
+        <!-- ========================================================= -->
+        <!-- MAIN LAYOUT -->
+        <!-- ========================================================= -->
 
-            <Grid>
+        <Grid Panel.ZIndex="10">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="260"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="210"/>
-                </Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions>
 
-                <!-- BRAND -->
-                <StackPanel
-                    Grid.Column="0"
-                    Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    Margin="24,0,0,0">
+                <ColumnDefinition Width="245"/>
 
-                    <Grid
-                        Width="34"
-                        Height="23">
+                <ColumnDefinition Width="*"/>
 
-                        <Border
-                            Background="#F5F8FB"
-                            CornerRadius="4"/>
+            </Grid.ColumnDefinitions>
 
-                        <Rectangle
-                            Width="6"
-                            HorizontalAlignment="Left"
-                            Margin="11,0,0,0"
-                            Fill="#1769A4"/>
+            <!-- ===================================================== -->
+            <!-- LEFT SIDEBAR -->
+            <!-- ===================================================== -->
 
-                        <Rectangle
-                            Height="6"
-                            VerticalAlignment="Top"
-                            Margin="0,8,0,0"
-                            Fill="#1769A4"/>
+            <Border
+                Grid.Column="0"
+                Margin="18"
+                CornerRadius="22"
+                Background="#E8051729"
+                BorderBrush="#328FD0EA"
+                BorderThickness="1">
 
-                    </Grid>
+                <Grid>
 
-                    <TextBlock
-                        Text="FINLAND CLIENT"
-                        Margin="12,0,0,0"
-                        VerticalAlignment="Center"
-                        Foreground="#F2F9FC"
-                        FontSize="14"
-                        FontWeight="Bold"/>
+                    <Grid.RowDefinitions>
 
-                </StackPanel>
+                        <RowDefinition Height="Auto"/>
 
-                <!-- NAVIGATION -->
-                <StackPanel
-                    x:Name="Navigation"
-                    Grid.Column="1"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
+                        <RowDefinition Height="*"/>
 
-                    <Button
-                        x:Name="HomeButton"
-                        Content="HOME"
-                        Width="100"
-                        Height="48"
-                        Style="{StaticResource NavButton}"
-                        Click="HomeButton_Click"/>
+                        <RowDefinition Height="Auto"/>
 
-                    <Button
-                        x:Name="ProfilesButton"
-                        Content="PROFILES"
-                        Width="120"
-                        Height="48"
-                        Style="{StaticResource NavButton}"
-                        Click="ProfilesButton_Click"/>
+                        <RowDefinition Height="Auto"/>
 
-                    <Button
-                        x:Name="ModsButton"
-                        Content="MODS"
-                        Width="105"
-                        Height="48"
-                        Style="{StaticResource NavButton}"
-                        Click="ModsButton_Click"/>
+                    </Grid.RowDefinitions>
 
-                    <Button
-                        x:Name="SettingsButton"
-                        Content="SETTINGS"
-                        Width="120"
-                        Height="48"
-                        Style="{StaticResource NavButton}"
-                        Click="SettingsButton_Click"/>
-
-                </StackPanel>
-
-                <!-- ACCOUNT -->
-                <StackPanel
-                    Grid.Column="2"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Margin="0,0,18,0">
-
-                    <Border
-                        Width="42"
-                        Height="42"
-                        CornerRadius="12"
-                        Background="#4D185882"
-                        BorderBrush="#1A82C8E8"
-                        BorderThickness="1"
-                        ClipToBounds="True">
-
-                        <Grid>
-
-                            <Image
-                                x:Name="AccountAvatarImage"
-                                Width="42"
-                                Height="42"
-                                Stretch="UniformToFill"
-                                RenderOptions.BitmapScalingMode="NearestNeighbor"
-                                Visibility="Collapsed"/>
-
-                            <TextBlock
-                                x:Name="AccountAvatar"
-                                Text=""
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="17"
-                                FontWeight="Bold"/>
-
-                        </Grid>
-
-                    </Border>
+                    <!-- ================================================= -->
+                    <!-- BRAND -->
+                    <!-- ================================================= -->
 
                     <StackPanel
-                        Margin="11,0,0,0"
-                        VerticalAlignment="Center">
+                        Grid.Row="0"
+                        Margin="22,24,22,0">
 
-                        <TextBlock
-                            x:Name="AccountName"
-                            Text="Guest"
-                            FontSize="12"
-                            FontWeight="Bold"/>
+                        <StackPanel
+                            Orientation="Horizontal">
 
-                        <TextBlock
-                            x:Name="AccountStatusTop"
-                            Text="Not signed in"
-                            Margin="0,3,0,0"
-                            Foreground="#73AFD2E6"
-                            FontSize="9"/>
+                            <Grid
+                                Width="38"
+                                Height="27">
+
+                                <Border
+                                    Background="#F5F8FB"
+                                    CornerRadius="4"/>
+
+                                <Rectangle
+                                    Width="7"
+                                    HorizontalAlignment="Left"
+                                    Margin="12,0,0,0"
+                                    Fill="#1769A4"/>
+
+                                <Rectangle
+                                    Height="7"
+                                    VerticalAlignment="Top"
+                                    Margin="0,10,0,0"
+                                    Fill="#1769A4"/>
+
+                            </Grid>
+
+                            <StackPanel
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center">
+
+                                <TextBlock
+                                    Text="FINLAND"
+                                    Foreground="#F2F9FC"
+                                    FontSize="15"
+                                    FontWeight="Black"/>
+
+                                <TextBlock
+                                    Text="CLIENT"
+                                    Margin="0,2,0,0"
+                                    Foreground="#65A6C7"
+                                    FontSize="8"
+                                    FontWeight="Bold"/>
+
+                            </StackPanel>
+
+                        </StackPanel>
+
+                        <Border
+                            Height="1"
+                            Margin="0,22,0,18"
+                            Background="#28749CB8"/>
 
                     </StackPanel>
 
-                </StackPanel>
+                    <!-- ================================================= -->
+                    <!-- NAVIGATION -->
+                    <!-- ================================================= -->
 
-            </Grid>
-
-        </Border>
-
-        <!-- CONTENT -->
-        <Grid
-            Margin="38,125,38,34"
-            Panel.ZIndex="5">
-
-            <!-- HOME -->
-            <Grid
-                x:Name="HomePage"
-                Visibility="Visible">
-
-                <StackPanel
-                    Width="500"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-
-                    <Grid
-                        Width="500"
-                        Height="190"
-                        HorizontalAlignment="Center"
-                        Margin="0,0,0,25"
-                        RenderTransformOrigin="0.5,0.5">
-
-                        <Grid.RenderTransform>
-                            <TranslateTransform
-                                x:Name="FinlandFloatTransform"/>
-                        </Grid.RenderTransform>
+                    <StackPanel
+                        x:Name="Navigation"
+                        Grid.Row="1"
+                        Margin="14,0">
 
                         <TextBlock
-                            x:Name="FinlandGlow"
-                            Text="FINLAND"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Margin="0,10,0,0"
-                            FontSize="76"
-                            FontWeight="Black"
-                            Foreground="#55A9EFFF"
-                            Opacity="0.35">
-
-                            <TextBlock.Effect>
-                                <BlurEffect Radius="24"/>
-                            </TextBlock.Effect>
-
-                        </TextBlock>
-
-                        <TextBlock
-                            Text="FINLAND"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Margin="0,10,0,0"
-                            FontSize="76"
-                            FontWeight="Black"
-                            Foreground="#6FCBFFFF"
-                            Opacity="0.45">
-
-                            <TextBlock.Effect>
-                                <BlurEffect Radius="8"/>
-                            </TextBlock.Effect>
-
-                        </TextBlock>
-
-                        <TextBlock
-                            x:Name="FinlandTitle"
-                            Text="FINLAND"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Margin="0,10,0,0"
-                            FontSize="76"
-                            FontWeight="Black"
-                            Foreground="#F7FCFF">
-
-                            <TextBlock.Effect>
-                                <DropShadowEffect
-                                    Color="#66CFFFFF"
-                                    BlurRadius="14"
-                                    ShadowDepth="0"
-                                    Opacity="0.8"/>
-                            </TextBlock.Effect>
-
-                        </TextBlock>
-
-                        <TextBlock
-                            x:Name="FinlandShimmer"
-                            Text="FINLAND"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Margin="0,10,0,0"
-                            FontSize="76"
-                            FontWeight="Black"
-                            Foreground="#FFFFFF"
-                            Opacity="0.15"
-                            IsHitTestVisible="False">
-
-                            <TextBlock.Effect>
-                                <BlurEffect Radius="2"/>
-                            </TextBlock.Effect>
-
-                        </TextBlock>
-
-                        <!-- TITLE SNOW -->
-                        <Canvas
-                            x:Name="TitleSnowCanvas"
-                            Width="500"
-                            Height="190"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            IsHitTestVisible="False"
-                            Panel.ZIndex="10">
-
-                            <Ellipse
-                                Width="4"
-                                Height="4"
-                                Fill="#F5FDFF"
-                                Opacity="0.95"
-                                Canvas.Left="92"
-                                Canvas.Top="105">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow1Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard RepeatBehavior="Forever">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow1Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="75"
-                                                    Duration="0:0:2.8"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow1Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="12"
-                                                    Duration="0:0:2.8"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.95"
-                                                    To="0"
-                                                    Duration="0:0:2.8"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="3"
-                                Height="3"
-                                Fill="#FFFFFF"
-                                Opacity="0.9"
-                                Canvas.Left="156"
-                                Canvas.Top="105">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow2Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:0.7">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow2Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="85"
-                                                    Duration="0:0:3.2"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow2Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="-9"
-                                                    Duration="0:0:3.2"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.9"
-                                                    To="0"
-                                                    Duration="0:0:3.2"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="5"
-                                Height="5"
-                                Fill="#E9FAFF"
-                                Opacity="0.95"
-                                Canvas.Left="205"
-                                Canvas.Top="104">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow3Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:1.2">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow3Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="78"
-                                                    Duration="0:0:2.7"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow3Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="15"
-                                                    Duration="0:0:2.7"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.95"
-                                                    To="0"
-                                                    Duration="0:0:2.7"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="3"
-                                Height="3"
-                                Fill="#FFFFFF"
-                                Opacity="0.85"
-                                Canvas.Left="255"
-                                Canvas.Top="105">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow4Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:0.4">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow4Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="90"
-                                                    Duration="0:0:3.4"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow4Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="-13"
-                                                    Duration="0:0:3.4"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.85"
-                                                    To="0"
-                                                    Duration="0:0:3.4"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="5"
-                                Height="5"
-                                Fill="#F3FCFF"
-                                Opacity="0.95"
-                                Canvas.Left="319"
-                                Canvas.Top="105">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow5Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:1.5">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow5Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="82"
-                                                    Duration="0:0:3"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow5Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="10"
-                                                    Duration="0:0:3"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.95"
-                                                    To="0"
-                                                    Duration="0:0:3"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="4"
-                                Height="4"
-                                Fill="#FFFFFF"
-                                Opacity="0.9"
-                                Canvas.Left="370"
-                                Canvas.Top="105">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow6Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:0.9">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow6Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="76"
-                                                    Duration="0:0:2.9"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow6Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="-11"
-                                                    Duration="0:0:2.9"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.9"
-                                                    To="0"
-                                                    Duration="0:0:2.9"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="2"
-                                Height="2"
-                                Fill="#FFFFFF"
-                                Opacity="0.8"
-                                Canvas.Left="125"
-                                Canvas.Top="112">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow7Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:1.8">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow7Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="100"
-                                                    Duration="0:0:3.5"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow7Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="-18"
-                                                    Duration="0:0:3.5"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.8"
-                                                    To="0"
-                                                    Duration="0:0:3.5"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="3"
-                                Height="3"
-                                Fill="#E8FAFF"
-                                Opacity="0.85"
-                                Canvas.Left="292"
-                                Canvas.Top="112">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow8Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:2.1">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow8Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="95"
-                                                    Duration="0:0:3.3"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow8Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="17"
-                                                    Duration="0:0:3.3"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.85"
-                                                    To="0"
-                                                    Duration="0:0:3.3"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                            <Ellipse
-                                Width="2"
-                                Height="2"
-                                Fill="#FFFFFF"
-                                Opacity="0.75"
-                                Canvas.Left="405"
-                                Canvas.Top="110">
-
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="TitleSnow9Transform"/>
-                                </Ellipse.RenderTransform>
-
-                                <Ellipse.Triggers>
-                                    <EventTrigger RoutedEvent="Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard
-                                                RepeatBehavior="Forever"
-                                                BeginTime="0:0:1.3">
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow9Transform"
-                                                    Storyboard.TargetProperty="Y"
-                                                    From="0"
-                                                    To="105"
-                                                    Duration="0:0:3.7"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="TitleSnow9Transform"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="0"
-                                                    To="-15"
-                                                    Duration="0:0:3.7"/>
-
-                                                <DoubleAnimation
-                                                    Storyboard.TargetProperty="Opacity"
-                                                    From="0.75"
-                                                    To="0"
-                                                    Duration="0:0:3.7"/>
-
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Ellipse.Triggers>
-
-                            </Ellipse>
-
-                        </Canvas>
-
-                        <Border
-                            Width="420"
-                            Height="5"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom"
-                            Margin="0,0,0,27"
-                            CornerRadius="5"
-                            Background="#80DDF7FF"
-                            Opacity="0.45">
-
-                            <Border.Effect>
-                                <BlurEffect Radius="8"/>
-                            </Border.Effect>
-
-                        </Border>
-
-                    </Grid>
-
-                    <!-- UNDERLINE -->
-                    <Border
-                        Width="150"
-                        Height="3"
-                        Margin="0,-3,0,18"
-                        HorizontalAlignment="Center"
-                        CornerRadius="3"
-                        Background="#8A379DD7"/>
-
-                    <!-- PLAY -->
-                    <Button
-                        x:Name="PlayButton"
-                        Height="82"
-                        IsEnabled="True"
-                        Style="{StaticResource PlayButton}"
-                        Click="PlayButton_Click">
-
-                        <StackPanel Orientation="Horizontal">
-
-                            <TextBlock
-                                Text="▶"
-                                FontSize="15"
-                                Margin="0,0,14,0"/>
-
-                            <TextBlock
-                                x:Name="PlayButtonText"
-                                Text="PLAY"
-                                FontSize="18"
-                                FontWeight="Bold"/>
-
-                        </StackPanel>
-
-                    </Button>
-
-                    <!-- SIGN IN -->
-                    <Button
-                        x:Name="SignInButton"
-                        Height="60"
-                        Margin="0,14,0,0"
-                        Style="{StaticResource SecondaryButton}"
-                        Click="SignInButton_Click">
-
-                        <TextBlock
-                            Text="SIGN IN"
+                            Text="MENU"
+                            Margin="10,0,0,8"
+                            Foreground="#527E95"
+                            FontSize="8"
                             FontWeight="Bold"/>
 
-                    </Button>
+                        <Button
+                            x:Name="HomeButton"
+                            Content="⌂   HOME"
+                            Style="{StaticResource SidebarButton}"
+                            Click="HomeButton_Click"/>
 
+                        <Button
+                            x:Name="ProfilesButton"
+                            Content="▣   PROFILES"
+                            Style="{StaticResource SidebarButton}"
+                            Click="ProfilesButton_Click"/>
+
+                        <Button
+                            x:Name="ModsButton"
+                            Content="◆   MODS"
+                            Style="{StaticResource SidebarButton}"
+                            Click="ModsButton_Click"/>
+
+                        <Button
+                            x:Name="SettingsButton"
+                            Content="⚙   SETTINGS"
+                            Style="{StaticResource SidebarButton}"
+                            Click="SettingsButton_Click"/>
+
+                    </StackPanel>
+
+                    <!-- ================================================= -->
                     <!-- VERSION -->
+                    <!-- ================================================= -->
+
                     <Border
-                        Height="64"
-                        Margin="0,14,0,0"
-                        Padding="18,0"
-                        CornerRadius="17"
-                        Background="#D9072038"
-                        BorderBrush="#3A55B9DD"
+                        Grid.Row="2"
+                        Margin="18,10,18,14"
+                        Padding="14"
+                        CornerRadius="15"
+                        Background="#5708273E"
+                        BorderBrush="#2482C8E8"
                         BorderThickness="1">
-
-                        <Grid>
-
-                            <StackPanel VerticalAlignment="Center">
-
-                                <TextBlock
-                                    Text="VERSION"
-                                    Foreground="#7FAFC8"
-                                    FontSize="9"
-                                    FontWeight="Bold"/>
-
-                                <TextBlock
-                                    Text="Minecraft Version"
-                                    Margin="0,3,0,0"
-                                    Foreground="#D9F4FF"
-                                    FontSize="11"
-                                    FontWeight="Bold"/>
-
-                            </StackPanel>
-
-                            <ComboBox
-                                x:Name="VersionSelect"
-                                Width="145"
-                                Height="42"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                SelectedIndex="0"
-                                Style="{StaticResource GlassComboBox}"
-                                ItemContainerStyle="{StaticResource GlassComboBoxItem}">
-
-                                <ComboBoxItem Content="1.21.11"/>
-                                <ComboBoxItem Content="1.21.10"/>
-                                <ComboBoxItem Content="1.21.9"/>
-
-                            </ComboBox>
-
-                        </Grid>
-
-                    </Border>
-
-                    <!-- STATUS -->
-                    <Border
-                        Margin="0,13,0,0"
-                        Padding="18"
-                        CornerRadius="16"
-                        Background="#70041B2E"
-                        BorderBrush="#1487CDEA"
-                        BorderThickness="1">
-
-                        <StackPanel Orientation="Horizontal">
-
-                            <Ellipse
-                                x:Name="StatusIndicator"
-                                Width="9"
-                                Height="9"
-                                Margin="0,0,13,0"
-                                VerticalAlignment="Center"
-                                Fill="#3B8DBB"/>
-
-                            <StackPanel>
-
-                                <TextBlock
-                                    x:Name="AccountStatusTitle"
-                                    Text="Not signed in"
-                                    FontSize="11"
-                                    FontWeight="Bold"/>
-
-                                <TextBlock
-                                    x:Name="AccountDescription"
-                                    Text="Sign in to your Microsoft account to play Minecraft."
-                                    Margin="0,4,0,0"
-                                    Foreground="#6EAFD2E8"
-                                    FontSize="10"
-                                    TextWrapping="Wrap"/>
-
-                            </StackPanel>
-
-                        </StackPanel>
-
-                    </Border>
-
-                </StackPanel>
-
-            </Grid>
-
-            <!-- PROFILES -->
-            <Grid
-                x:Name="ProfilesPage"
-                Visibility="Collapsed">
-
-                <Border
-                    Width="900"
-                    Padding="46"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    CornerRadius="26"
-                    Background="#C0051C32"
-                    BorderBrush="#1A8CD2EF"
-                    BorderThickness="1">
-
-                    <Grid>
-
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
 
                         <StackPanel>
 
                             <TextBlock
-                                Text="FINLAND CLIENT"
-                                Foreground="#73AFD2E8"
-                                FontSize="10"
+                                Text="MINECRAFT VERSION"
+                                Foreground="#649BB6"
+                                FontSize="8"
                                 FontWeight="Bold"/>
 
                             <TextBlock
-                                Text="PROFILES"
-                                Margin="0,9,0,8"
-                                FontSize="42"
+                                x:Name="SidebarVersionDisplay"
+                                Text="1.21.11"
+                                Margin="0,5,0,10"
+                                Foreground="#DDF7FF"
+                                FontSize="15"
                                 FontWeight="Black"/>
 
-                            <TextBlock
-                                Text="Manage your Minecraft profiles."
-                                Foreground="#73B4D5E8"
-                                FontSize="13"/>
+                            <ComboBox
+                                x:Name="SidebarVersionSelect"
+                                Height="36"
+                                SelectedIndex="0"
+                                SelectionChanged="VersionSelect_SelectionChanged"
+                                Style="{StaticResource GlassComboBox}">
+
+                                <ComboBoxItem
+                                    Content="1.21.11"/>
+
+                                <ComboBoxItem
+                                    Content="1.26.2"/>
+
+                            </ComboBox>
 
                         </StackPanel>
 
-                        <ScrollViewer
-                            Grid.Row="1"
-                            Margin="0,28,0,0"
-                            VerticalScrollBarVisibility="Auto">
+                    </Border>
+
+                    <!-- ================================================= -->
+                    <!-- ACCOUNT -->
+                    <!-- ================================================= -->
+
+                    <Border
+                        Grid.Row="3"
+                        Margin="18,0,18,18"
+                        Padding="12"
+                        CornerRadius="15"
+                        Background="#4208273E"
+                        BorderBrush="#2482C8E8"
+                        BorderThickness="1">
+
+                        <Grid>
+
+                            <Grid.ColumnDefinitions>
+
+                                <ColumnDefinition Width="44"/>
+
+                                <ColumnDefinition Width="*"/>
+
+                                <ColumnDefinition Width="Auto"/>
+
+                            </Grid.ColumnDefinitions>
+
+                            <Border
+                                Grid.Column="0"
+                                Width="40"
+                                Height="40"
+                                CornerRadius="11"
+                                Background="#4D185882"
+                                BorderBrush="#2A82C8E8"
+                                BorderThickness="1"
+                                ClipToBounds="True">
+
+                                <Grid>
+
+                                    <Image
+                                        x:Name="AccountAvatarImage"
+                                        Width="40"
+                                        Height="40"
+                                        Stretch="UniformToFill"
+                                        RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                        Visibility="Collapsed"/>
+
+                                    <TextBlock
+                                        x:Name="AccountAvatar"
+                                        Text=""
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="16"
+                                        FontWeight="Bold"/>
+
+                                </Grid>
+
+                            </Border>
 
                             <StackPanel
-                                x:Name="ProfilesList"/>
+                                Grid.Column="1"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center">
 
-                        </ScrollViewer>
+                                <TextBlock
+                                    x:Name="AccountName"
+                                    Text="Guest"
+                                    FontSize="11"
+                                    FontWeight="Bold"/>
 
-                        <Button
-                            Grid.Row="2"
-                            x:Name="CreateProfileButton"
-                            Content="+  CREATE PROFILE"
-                            Width="170"
-                            Height="42"
-                            HorizontalAlignment="Left"
-                            Margin="0,18,0,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="CreateProfileButton_Click"/>
+                                <TextBlock
+                                    x:Name="AccountStatusTop"
+                                    Text="Not signed in"
+                                    Margin="0,3,0,0"
+                                    Foreground="#73AFD2E6"
+                                    FontSize="8"/>
+
+                            </StackPanel>
+
+                            <Button
+                                x:Name="FullscreenButton"
+                                Grid.Column="2"
+                                Content="⛶"
+                                Width="32"
+                                Height="32"
+                                Style="{StaticResource SecondaryButton}"
+                                Click="FullscreenButton_Click"
+                                ToolTip="Fullscreen"/>
+
+                        </Grid>
+
+                    </Border>
+
+                </Grid>
+
+            </Border>
+
+            <!-- ===================================================== -->
+            <!-- RIGHT CONTENT -->
+            <!-- ===================================================== -->
+
+            <Grid
+                Grid.Column="1"
+                Margin="0,18,24,18">
+
+                <Grid.RowDefinitions>
+
+                    <RowDefinition Height="62"/>
+
+                    <RowDefinition Height="*"/>
+
+                </Grid.RowDefinitions>
+
+                <!-- ================================================= -->
+                <!-- TOP CONTENT HEADER -->
+                <!-- ================================================= -->
+
+                <Border
+                    Grid.Row="0"
+                    Margin="0,0,0,12"
+                    Padding="20,0"
+                    CornerRadius="18"
+                    Background="#C8051C31"
+                    BorderBrush="#328FD0EA"
+                    BorderThickness="1">
+
+                    <Grid>
+
+                        <StackPanel
+                            VerticalAlignment="Center">
+
+                            <TextBlock
+                                Text="FINLAND CLIENT"
+                                Foreground="#5E9BB8"
+                                FontSize="8"
+                                FontWeight="Bold"/>
+
+                            <TextBlock
+                                Text="Minecraft Launcher"
+                                Margin="0,2,0,0"
+                                Foreground="#EAF8FF"
+                                FontSize="15"
+                                FontWeight="Black"/>
+
+                        </StackPanel>
+
+                        <TextBlock
+                            x:Name="ClientVersionText"
+                            Text="Finland Client v1.0.6"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Foreground="#6C8797"
+                            FontSize="10"/>
 
                     </Grid>
 
                 </Border>
 
-            </Grid>
+                <!-- ================================================= -->
+                <!-- CONTENT PAGES -->
+                <!-- ================================================= -->
 
-            <!-- MODS -->
-            <Grid
-                x:Name="ModsPage"
-                Visibility="Collapsed">
+                <Grid
+                    x:Name="ContentArea"
+                    Grid.Row="1">
 
-                <Border
-                    Width="1000"
-                    Height="560"
-                    Padding="32,28"
-                    Margin="0"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    CornerRadius="26"
-                    Background="#C0051C32"
-                    BorderBrush="#1A8CD2EF"
-                    BorderThickness="1">
+                    <!-- ================================================= -->
+                    <!-- HOME -->
+                    <!-- ================================================= -->
 
-                    <Grid>
+                    <Grid
+                        x:Name="HomePage"
+                        Visibility="Visible">
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                        <Border
+                            Width="760"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Padding="50"
+                            CornerRadius="26"
+                            Background="#C8051C32"
+                            BorderBrush="#2A8CD2EF"
+                            BorderThickness="1">
 
-                        <!-- MODS HEADER -->
-                        <StackPanel>
+                            <StackPanel>
 
-                            <TextBlock
-                                Text="FINLAND CLIENT"
-                                Foreground="#73AFD2E8"
-                                FontSize="10"
-                                FontWeight="Bold"/>
+                                <Grid
+                                    Width="600"
+                                    Height="150"
+                                    HorizontalAlignment="Center"
+                                    RenderTransformOrigin="0.5,0.5">
 
-                            <TextBlock
-                                Text="MODS"
-                                Margin="0,9,0,8"
-                                FontSize="42"
-                                FontWeight="Black"/>
+                                    <Grid.RenderTransform>
 
-                            <TextBlock
-                                Text="Manage the performance mods used by Finland Client."
-                                Foreground="#73B4D5E8"
-                                FontSize="13"/>
+                                        <TranslateTransform
+                                            x:Name="FinlandFloatTransform"/>
 
-                        </StackPanel>
+                                    </Grid.RenderTransform>
 
-                        <!-- MODRINTH AREA -->
-                        <Grid
-                            Grid.Row="1"
-                            Margin="0,24,0,0">
+                                    <TextBlock
+                                        x:Name="FinlandGlow"
+                                        Text="FINLAND"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="70"
+                                        FontWeight="Black"
+                                        Foreground="#55A9EFFF"
+                                        Opacity="0.35">
 
-                            <Grid.ColumnDefinitions>
+                                        <TextBlock.Effect>
 
-                                <!-- LEFT SEARCH -->
-                                <ColumnDefinition Width="285"/>
+                                            <BlurEffect
+                                                Radius="24"/>
 
-                                <!-- RIGHT RESULTS -->
-                                <ColumnDefinition Width="*"/>
+                                        </TextBlock.Effect>
 
-                            </Grid.ColumnDefinitions>
+                                    </TextBlock>
 
-                            <!-- LEFT SEARCH PANEL -->
-                            <Border
-                                Grid.Column="0"
-                                Margin="0,0,14,0"
-                                Padding="18"
-                                CornerRadius="18"
-                                Background="#5708273E"
-                                BorderBrush="#1482C8E8"
-                                BorderThickness="1">
+                                    <TextBlock
+                                        Text="FINLAND"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="70"
+                                        FontWeight="Black"
+                                        Foreground="#6FCBFFFF"
+                                        Opacity="0.45">
+
+                                        <TextBlock.Effect>
+
+                                            <BlurEffect
+                                                Radius="8"/>
+
+                                        </TextBlock.Effect>
+
+                                    </TextBlock>
+
+                                    <TextBlock
+                                        x:Name="FinlandTitle"
+                                        Text="FINLAND"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="70"
+                                        FontWeight="Black"
+                                        Foreground="#F7FCFF">
+
+                                        <TextBlock.Effect>
+
+                                            <DropShadowEffect
+                                                Color="#66CFFFFF"
+                                                BlurRadius="14"
+                                                ShadowDepth="0"
+                                                Opacity="0.8"/>
+
+                                        </TextBlock.Effect>
+
+                                    </TextBlock>
+
+                                    <TextBlock
+                                        x:Name="FinlandShimmer"
+                                        Text="FINLAND"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontSize="70"
+                                        FontWeight="Black"
+                                        Foreground="#FFFFFF"
+                                        Opacity="0.15"
+                                        IsHitTestVisible="False">
+
+                                        <TextBlock.Effect>
+
+                                            <BlurEffect
+                                                Radius="2"/>
+
+                                        </TextBlock.Effect>
+
+                                    </TextBlock>
+
+                                    <!-- TITLE SNOW -->
+
+                                    <Canvas
+                                        x:Name="TitleSnowCanvas"
+                                        Width="600"
+                                        Height="150"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IsHitTestVisible="False"
+                                        Panel.ZIndex="10">
+
+                                        <Ellipse
+                                            Width="4"
+                                            Height="4"
+                                            Fill="#F5FDFF"
+                                            Opacity="0.95"
+                                            Canvas.Left="120"
+                                            Canvas.Top="105">
+
+                                            <Ellipse.RenderTransform>
+
+                                                <TranslateTransform
+                                                    x:Name="TitleSnow1Transform"/>
+
+                                            </Ellipse.RenderTransform>
+
+                                            <Ellipse.Triggers>
+
+                                                <EventTrigger RoutedEvent="Loaded">
+
+                                                    <BeginStoryboard>
+
+                                                        <Storyboard
+                                                            RepeatBehavior="Forever">
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow1Transform"
+                                                                Storyboard.TargetProperty="Y"
+                                                                From="0"
+                                                                To="55"
+                                                                Duration="0:0:2.8"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow1Transform"
+                                                                Storyboard.TargetProperty="X"
+                                                                From="0"
+                                                                To="12"
+                                                                Duration="0:0:2.8"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetProperty="Opacity"
+                                                                From="0.95"
+                                                                To="0"
+                                                                Duration="0:0:2.8"/>
+
+                                                        </Storyboard>
+
+                                                    </BeginStoryboard>
+
+                                                </EventTrigger>
+
+                                            </Ellipse.Triggers>
+
+                                        </Ellipse>
+
+                                        <Ellipse
+                                            Width="4"
+                                            Height="4"
+                                            Fill="#FFFFFF"
+                                            Opacity="0.9"
+                                            Canvas.Left="230"
+                                            Canvas.Top="104">
+
+                                            <Ellipse.RenderTransform>
+
+                                                <TranslateTransform
+                                                    x:Name="TitleSnow2Transform"/>
+
+                                            </Ellipse.RenderTransform>
+
+                                            <Ellipse.Triggers>
+
+                                                <EventTrigger RoutedEvent="Loaded">
+
+                                                    <BeginStoryboard>
+
+                                                        <Storyboard
+                                                            RepeatBehavior="Forever"
+                                                            BeginTime="0:0:0.7">
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow2Transform"
+                                                                Storyboard.TargetProperty="Y"
+                                                                From="0"
+                                                                To="65"
+                                                                Duration="0:0:3.2"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow2Transform"
+                                                                Storyboard.TargetProperty="X"
+                                                                From="0"
+                                                                To="-9"
+                                                                Duration="0:0:3.2"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetProperty="Opacity"
+                                                                From="0.9"
+                                                                To="0"
+                                                                Duration="0:0:3.2"/>
+
+                                                        </Storyboard>
+
+                                                    </BeginStoryboard>
+
+                                                </EventTrigger>
+
+                                            </Ellipse.Triggers>
+
+                                        </Ellipse>
+
+                                        <Ellipse
+                                            Width="5"
+                                            Height="5"
+                                            Fill="#E9FAFF"
+                                            Opacity="0.95"
+                                            Canvas.Left="330"
+                                            Canvas.Top="104">
+
+                                            <Ellipse.RenderTransform>
+
+                                                <TranslateTransform
+                                                    x:Name="TitleSnow3Transform"/>
+
+                                            </Ellipse.RenderTransform>
+
+                                            <Ellipse.Triggers>
+
+                                                <EventTrigger RoutedEvent="Loaded">
+
+                                                    <BeginStoryboard>
+
+                                                        <Storyboard
+                                                            RepeatBehavior="Forever"
+                                                            BeginTime="0:0:1.2">
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow3Transform"
+                                                                Storyboard.TargetProperty="Y"
+                                                                From="0"
+                                                                To="60"
+                                                                Duration="0:0:2.7"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow3Transform"
+                                                                Storyboard.TargetProperty="X"
+                                                                From="0"
+                                                                To="15"
+                                                                Duration="0:0:2.7"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetProperty="Opacity"
+                                                                From="0.95"
+                                                                To="0"
+                                                                Duration="0:0:2.7"/>
+
+                                                        </Storyboard>
+
+                                                    </BeginStoryboard>
+
+                                                </EventTrigger>
+
+                                            </Ellipse.Triggers>
+
+                                        </Ellipse>
+
+                                        <Ellipse
+                                            Width="4"
+                                            Height="4"
+                                            Fill="#FFFFFF"
+                                            Opacity="0.85"
+                                            Canvas.Left="450"
+                                            Canvas.Top="105">
+
+                                            <Ellipse.RenderTransform>
+
+                                                <TranslateTransform
+                                                    x:Name="TitleSnow4Transform"/>
+
+                                            </Ellipse.RenderTransform>
+
+                                            <Ellipse.Triggers>
+
+                                                <EventTrigger RoutedEvent="Loaded">
+
+                                                    <BeginStoryboard>
+
+                                                        <Storyboard
+                                                            RepeatBehavior="Forever"
+                                                            BeginTime="0:0:0.4">
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow4Transform"
+                                                                Storyboard.TargetProperty="Y"
+                                                                From="0"
+                                                                To="70"
+                                                                Duration="0:0:3.4"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetName="TitleSnow4Transform"
+                                                                Storyboard.TargetProperty="X"
+                                                                From="0"
+                                                                To="-13"
+                                                                Duration="0:0:3.4"/>
+
+                                                            <DoubleAnimation
+                                                                Storyboard.TargetProperty="Opacity"
+                                                                From="0.85"
+                                                                To="0"
+                                                                Duration="0:0:3.4"/>
+
+                                                        </Storyboard>
+
+                                                    </BeginStoryboard>
+
+                                                </EventTrigger>
+
+                                            </Ellipse.Triggers>
+
+                                        </Ellipse>
+
+                                    </Canvas>
+
+                                </Grid>
+
+                                <Border
+                                    Width="160"
+                                    Height="3"
+                                    Margin="0,0,0,22"
+                                    HorizontalAlignment="Center"
+                                    CornerRadius="3"
+                                    Background="#8A379DD7"/>
+
+                                <Button
+                                    x:Name="PlayButton"
+                                    Height="75"
+                                    IsEnabled="True"
+                                    Style="{StaticResource PlayButton}"
+                                    Click="PlayButton_Click">
+
+                                    <StackPanel
+                                        Orientation="Horizontal">
+
+                                        <TextBlock
+                                            Text="▶"
+                                            FontSize="15"
+                                            Margin="0,0,14,0"/>
+
+                                        <TextBlock
+                                            x:Name="PlayButtonText"
+                                            Text="PLAY"
+                                            FontSize="18"
+                                            FontWeight="Bold"/>
+
+                                    </StackPanel>
+
+                                </Button>
+
+                                <Button
+                                    x:Name="SignInButton"
+                                    Height="52"
+                                    Margin="0,12,0,0"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Click="SignInButton_Click">
+
+                                    <TextBlock
+                                        Text="SIGN IN"
+                                        FontWeight="Bold"/>
+
+                                </Button>
+
+                                <Border
+                                    Height="62"
+                                    Margin="0,12,0,0"
+                                    Padding="18,0"
+                                    CornerRadius="15"
+                                    Background="#D9072038"
+                                    BorderBrush="#3A8FD0F0"
+                                    BorderThickness="1">
+
+                                    <Grid>
+
+                                        <StackPanel
+                                            VerticalAlignment="Center">
+
+                                            <TextBlock
+                                                Text="VERSION"
+                                                Foreground="#7FAFC8"
+                                                FontSize="9"
+                                                FontWeight="Bold"/>
+
+                                            <TextBlock
+                                                Text="Minecraft Version"
+                                                Margin="0,3,0,0"
+                                                Foreground="#D9F4FF"
+                                                FontSize="11"
+                                                FontWeight="Bold"/>
+
+                                        </StackPanel>
+
+                                        <TextBlock
+                                            x:Name="HomeVersionDisplay"
+                                            Text="1.21.11"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Foreground="#8BDCFD"
+                                            FontSize="14"
+                                            FontWeight="Bold"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                                <Border
+                                    Margin="0,12,0,0"
+                                    Padding="16"
+                                    CornerRadius="15"
+                                    Background="#70041B2E"
+                                    BorderBrush="#2487CDEA"
+                                    BorderThickness="1">
+
+                                    <StackPanel
+                                        Orientation="Horizontal">
+
+                                        <Ellipse
+                                            x:Name="StatusIndicator"
+                                            Width="9"
+                                            Height="9"
+                                            Margin="0,0,13,0"
+                                            VerticalAlignment="Center"
+                                            Fill="#3B8DBB"/>
+
+                                        <StackPanel>
+
+                                            <TextBlock
+                                                x:Name="AccountStatusTitle"
+                                                Text="Not signed in"
+                                                FontSize="11"
+                                                FontWeight="Bold"/>
+
+                                            <TextBlock
+                                                x:Name="AccountDescription"
+                                                Text="Sign in to your Microsoft account to play Minecraft."
+                                                Margin="0,4,0,0"
+                                                Foreground="#6EAFD2E8"
+                                                FontSize="10"
+                                                TextWrapping="Wrap"/>
+
+                                        </StackPanel>
+
+                                    </StackPanel>
+
+                                </Border>
+
+                            </StackPanel>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- ================================================= -->
+                    <!-- PROFILES -->
+                    <!-- ================================================= -->
+
+                    <Grid
+                        x:Name="ProfilesPage"
+                        Visibility="Collapsed">
+
+                        <Border
+                            Width="850"
+                            Padding="40"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            CornerRadius="24"
+                            Background="#C0051C32"
+                            BorderBrush="#2A8CD2EF"
+                            BorderThickness="1">
+
+                            <Grid>
+
+                                <Grid.RowDefinitions>
+
+                                    <RowDefinition Height="Auto"/>
+
+                                    <RowDefinition Height="*"/>
+
+                                    <RowDefinition Height="Auto"/>
+
+                                </Grid.RowDefinitions>
+
+                                <StackPanel>
+
+                                    <TextBlock
+                                        Text="FINLAND CLIENT"
+                                        Foreground="#73AFD2E8"
+                                        FontSize="10"
+                                        FontWeight="Bold"/>
+
+                                    <TextBlock
+                                        Text="PROFILES"
+                                        Margin="0,8,0,8"
+                                        FontSize="40"
+                                        FontWeight="Black"/>
+
+                                    <TextBlock
+                                        Text="Manage your Minecraft profiles."
+                                        Foreground="#73B4D5E8"
+                                        FontSize="13"/>
+
+                                </StackPanel>
+
+                                <ScrollViewer
+                                    Grid.Row="1"
+                                    Margin="0,25,0,0"
+                                    VerticalScrollBarVisibility="Auto">
+
+                                    <StackPanel
+                                        x:Name="ProfilesList"/>
+
+                                </ScrollViewer>
+
+                                <Button
+                                    Grid.Row="2"
+                                    x:Name="CreateProfileButton"
+                                    Content="+  CREATE PROFILE"
+                                    Width="170"
+                                    Height="42"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,18,0,0"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Click="CreateProfileButton_Click"/>
+
+                            </Grid>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- ================================================= -->
+                    <!-- MODS -->
+                    <!-- ================================================= -->
+
+                    <Grid
+                        x:Name="ModsPage"
+                        Visibility="Collapsed">
+
+                        <Border
+                            Padding="24"
+                            CornerRadius="24"
+                            Background="#C0051C32"
+                            BorderBrush="#2A8CD2EF"
+                            BorderThickness="1">
+
+                            <Grid>
+
+                                <Grid.RowDefinitions>
+
+                                    <RowDefinition Height="Auto"/>
+
+                                    <RowDefinition Height="*"/>
+
+                                </Grid.RowDefinitions>
+
+                                <!-- HEADER -->
 
                                 <Grid>
 
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
-                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
 
-                                    <!-- SEARCH TITLE -->
-                                    <StackPanel
-                                        Grid.Row="0">
+                                        <ColumnDefinition Width="*"/>
+
+                                        <ColumnDefinition Width="Auto"/>
+
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel>
 
                                         <TextBlock
-                                            Text="MODRINTH"
+                                            Text="FINLAND CLIENT"
                                             Foreground="#73AFD2E8"
                                             FontSize="10"
                                             FontWeight="Bold"/>
 
                                         <TextBlock
-                                            Text="SEARCH MODS"
-                                            Margin="0,7,0,0"
-                                            FontSize="18"
+                                            Text="MODS"
+                                            Margin="0,7,0,5"
+                                            FontSize="36"
                                             FontWeight="Black"/>
 
                                         <TextBlock
-                                            Text="Search for mods on Modrinth."
-                                            Margin="0,5,0,0"
+                                            Text="Manage the mods used by Finland Client."
+                                            Foreground="#73B4D5E8"
+                                            FontSize="12"/>
+
+                                    </StackPanel>
+
+                                    <Button
+                                        x:Name="UpdateAllModsButton"
+                                        Grid.Column="1"
+                                        Width="150"
+                                        Height="44"
+                                        VerticalAlignment="Center"
+                                        Content="UPDATE ALL"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Click="UpdateAllModsButton_Click"/>
+
+                                </Grid>
+
+                                <!-- MOD CONTENT -->
+
+                                <Grid
+                                    Grid.Row="1"
+                                    Margin="0,18,0,0">
+
+                                    <Grid.ColumnDefinitions>
+
+                                        <ColumnDefinition Width="200"/>
+
+                                        <ColumnDefinition Width="*"/>
+
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- FILTER -->
+
+                                    <Border
+                                        Grid.Column="0"
+                                        Margin="0,0,14,0"
+                                        Padding="14"
+                                        CornerRadius="18"
+                                        Background="#5708273E"
+                                        BorderBrush="#2482C8E8"
+                                        BorderThickness="1">
+
+                                        <Grid>
+
+                                            <Grid.RowDefinitions>
+
+                                                <RowDefinition Height="Auto"/>
+
+                                                <RowDefinition Height="Auto"/>
+
+                                                <RowDefinition Height="*"/>
+
+                                            </Grid.RowDefinitions>
+
+                                            <StackPanel>
+
+                                                <TextBlock
+                                                    Text="MODRINTH"
+                                                    Foreground="#73AFD2E8"
+                                                    FontSize="9"
+                                                    FontWeight="Bold"/>
+
+                                                <TextBlock
+                                                    Text="FILTERS"
+                                                    Margin="0,6,0,0"
+                                                    FontSize="17"
+                                                    FontWeight="Black"/>
+
+                                            </StackPanel>
+
+                                            <StackPanel
+                                                Grid.Row="1"
+                                                Margin="0,18,0,0">
+
+                                                <TextBlock
+                                                    Text="LOADER"
+                                                    Foreground="#73AFD2E8"
+                                                    FontSize="8"
+                                                    FontWeight="Bold"/>
+
+                                                <ComboBox
+                                                    x:Name="ModrinthLoaderFilter"
+                                                    Height="40"
+                                                    Margin="0,6,0,0"
+                                                    SelectedIndex="0"
+                                                    Style="{StaticResource GlassComboBox}">
+
+                                                    <ComboBoxItem
+                                                        Content="Fabric"/>
+
+                                                </ComboBox>
+
+                                                <TextBlock
+                                                    Text="MINECRAFT VERSION"
+                                                    Margin="0,14,0,0"
+                                                    Foreground="#73AFD2E8"
+                                                    FontSize="8"
+                                                    FontWeight="Bold"/>
+
+                                                <ComboBox
+                                                    x:Name="VersionSelect"
+                                                    Height="40"
+                                                    Margin="0,6,0,0"
+                                                    SelectedIndex="0"
+                                                    SelectionChanged="VersionSelect_SelectionChanged"
+                                                    Style="{StaticResource VersionComboBox}">
+
+                                                    <ComboBoxItem
+                                                        Content="1.21.11"/>
+
+                                                    <ComboBoxItem
+                                                        Content="1.26.2"/>
+
+                                                </ComboBox>
+
+                                            </StackPanel>
+
+                                            <Border
+                                                Grid.Row="2"
+                                                Margin="0,18,0,0"
+                                                Padding="12"
+                                                VerticalAlignment="Top"
+                                                CornerRadius="12"
+                                                Background="#4208273E"
+                                                BorderBrush="#2482C8E8"
+                                                BorderThickness="1">
+
+                                                <StackPanel>
+
+                                                    <TextBlock
+                                                        Text="SEARCH STATUS"
+                                                        Foreground="#73AFD2E8"
+                                                        FontSize="8"
+                                                        FontWeight="Bold"/>
+
+                                                    <TextBlock
+                                                        x:Name="ModrinthSearchStatus"
+                                                        Text="Search Modrinth for mods."
+                                                        Margin="0,7,0,0"
+                                                        Foreground="#69A9C8DF"
+                                                        FontSize="9"
+                                                        TextWrapping="Wrap"/>
+
+                                                </StackPanel>
+
+                                            </Border>
+
+                                        </Grid>
+
+                                    </Border>
+
+                                    <!-- MOD AREA -->
+
+                                    <Border
+                                        Grid.Column="1"
+                                        Padding="14"
+                                        CornerRadius="18"
+                                        Background="#4208273E"
+                                        BorderBrush="#2482C8E8"
+                                        BorderThickness="1">
+
+                                        <Grid>
+
+                                            <Grid.RowDefinitions>
+
+                                                <RowDefinition Height="Auto"/>
+
+                                                <RowDefinition Height="Auto"/>
+
+                                                <RowDefinition Height="*"/>
+
+                                            </Grid.RowDefinitions>
+
+                                            <!-- SEARCH -->
+
+                                            <Grid
+                                                Grid.Row="0"
+                                                Margin="0,0,0,10">
+
+                                                <Grid.ColumnDefinitions>
+
+                                                    <ColumnDefinition Width="*"/>
+
+                                                    <ColumnDefinition Width="110"/>
+
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBox
+                                                    x:Name="ModrinthSearchBox"
+                                                    Grid.Column="0"
+                                                    Height="44"
+                                                    Margin="0,0,8,0"
+                                                    Padding="14,0"
+                                                    VerticalContentAlignment="Center"
+                                                    Background="#D90A2942"
+                                                    Foreground="White"
+                                                    BorderBrush="#3A55B9DD"
+                                                    BorderThickness="1"
+                                                    FontSize="12"
+                                                    Text=""
+                                                    KeyDown="ModrinthSearchBox_KeyDown"/>
+
+                                                <Button
+                                                    x:Name="ModrinthSearchButton"
+                                                    Grid.Column="1"
+                                                    Content="SEARCH"
+                                                    Height="44"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    Click="SearchModrinthButton_Click"/>
+
+                                            </Grid>
+
+                                            <!-- TABS -->
+
+                                            <Grid
+                                                Grid.Row="1"
+                                                Margin="0,0,0,10">
+
+                                                <Grid.ColumnDefinitions>
+
+                                                    <ColumnDefinition Width="*"/>
+
+                                                    <ColumnDefinition Width="Auto"/>
+
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel
+                                                    Grid.Column="0"
+                                                    VerticalAlignment="Center">
+
+                                                    <TextBlock
+                                                        Text="MODS"
+                                                        FontSize="13"
+                                                        FontWeight="Bold"/>
+
+                                                    <TextBlock
+                                                        Text="Browse and manage your Minecraft mods."
+                                                        Margin="0,3,0,0"
+                                                        Foreground="#69A9C8DF"
+                                                        FontSize="9"/>
+
+                                                </StackPanel>
+
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    Orientation="Horizontal">
+
+                                                    <RadioButton
+                                                        x:Name="InstalledModsTab"
+                                                        Content="INSTALLED MODS"
+                                                        GroupName="ModsTabs"
+                                                        IsChecked="True"
+                                                        Style="{StaticResource ModsTabButton}"
+                                                        Checked="InstalledModsTab_Checked"/>
+
+                                                    <RadioButton
+                                                        x:Name="SearchModsTab"
+                                                        Content="SEARCH MODS"
+                                                        GroupName="ModsTabs"
+                                                        Style="{StaticResource ModsTabButton}"
+                                                        Checked="SearchModsTab_Checked"/>
+
+                                                </StackPanel>
+
+                                            </Grid>
+
+                                            <!-- DISPLAY -->
+
+                                            <Grid
+                                                Grid.Row="2">
+
+                                                <!-- INSTALLED -->
+
+                                                <Border
+                                                    x:Name="InstalledModsPanel"
+                                                    Visibility="Visible"
+                                                    Padding="14"
+                                                    CornerRadius="14"
+                                                    Background="#4208273E"
+                                                    BorderBrush="#2482C8E8"
+                                                    BorderThickness="1">
+
+                                                    <Grid>
+
+                                                        <Grid.RowDefinitions>
+
+                                                            <RowDefinition Height="Auto"/>
+
+                                                            <RowDefinition Height="*"/>
+
+                                                        </Grid.RowDefinitions>
+
+                                                        <StackPanel>
+
+                                                            <TextBlock
+                                                                Text="INSTALLED MODS"
+                                                                FontSize="14"
+                                                                FontWeight="Bold"/>
+
+                                                            <TextBlock
+                                                                Text="Mods currently installed in your Minecraft mods folder."
+                                                                Margin="0,5,0,0"
+                                                                Foreground="#69A9C8DF"
+                                                                FontSize="9"/>
+
+                                                        </StackPanel>
+
+                                                        <ScrollViewer
+                                                            Grid.Row="1"
+                                                            Margin="0,12,0,0"
+                                                            VerticalScrollBarVisibility="Auto"
+                                                            HorizontalScrollBarVisibility="Disabled">
+
+                                                            <StackPanel
+                                                                x:Name="ModsList"
+                                                                Margin="0,0,4,0"/>
+
+                                                        </ScrollViewer>
+
+                                                    </Grid>
+
+                                                </Border>
+
+                                                <!-- SEARCH -->
+
+                                                <Border
+                                                    x:Name="SearchModsPanel"
+                                                    Visibility="Collapsed"
+                                                    Padding="14"
+                                                    CornerRadius="14"
+                                                    Background="#4208273E"
+                                                    BorderBrush="#2482C8E8"
+                                                    BorderThickness="1">
+
+                                                    <Grid>
+
+                                                        <Grid.RowDefinitions>
+
+                                                            <RowDefinition Height="Auto"/>
+
+                                                            <RowDefinition Height="*"/>
+
+                                                        </Grid.RowDefinitions>
+
+                                                        <StackPanel>
+
+                                                            <TextBlock
+                                                                Text="MODRINTH RESULTS"
+                                                                FontSize="14"
+                                                                FontWeight="Bold"/>
+
+                                                            <TextBlock
+                                                                Text="Browse mods available for your selected Minecraft version."
+                                                                Margin="0,5,0,0"
+                                                                Foreground="#69A9C8DF"
+                                                                FontSize="9"
+                                                                TextWrapping="Wrap"/>
+
+                                                        </StackPanel>
+
+                                                        <ScrollViewer
+                                                            Grid.Row="1"
+                                                            Margin="0,12,0,0"
+                                                            VerticalScrollBarVisibility="Auto"
+                                                            HorizontalScrollBarVisibility="Disabled">
+
+                                                            <StackPanel
+                                                                x:Name="ModrinthSearchList"
+                                                                Margin="0,0,4,0"/>
+
+                                                        </ScrollViewer>
+
+                                                    </Grid>
+
+                                                </Border>
+
+                                            </Grid>
+
+                                        </Grid>
+
+                                    </Border>
+
+                                </Grid>
+
+                            </Grid>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- ================================================= -->
+                    <!-- SETTINGS -->
+                    <!-- ================================================= -->
+
+                    <Grid
+                        x:Name="SettingsPage"
+                        Visibility="Collapsed">
+
+                        <Border
+                            Width="850"
+                            Padding="40"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            CornerRadius="24"
+                            Background="#C0051C32"
+                            BorderBrush="#2A8CD2EF"
+                            BorderThickness="1">
+
+                            <ScrollViewer
+                                VerticalScrollBarVisibility="Auto">
+
+                                <StackPanel>
+
+                                    <TextBlock
+                                        Text="FINLAND CLIENT"
+                                        Foreground="#73AFD2E8"
+                                        FontSize="10"
+                                        FontWeight="Bold"/>
+
+                                    <TextBlock
+                                        Text="SETTINGS"
+                                        Margin="0,8,0,8"
+                                        FontSize="40"
+                                        FontWeight="Black"/>
+
+                                    <TextBlock
+                                        Text="Configure your Finland Client experience."
+                                        Foreground="#73B4D5E8"
+                                        FontSize="13"/>
+
+                                    <!-- GENERAL -->
+
+                                    <Border
+                                        Margin="0,24,0,0"
+                                        Padding="22"
+                                        CornerRadius="18"
+                                        Background="#5708273E"
+                                        BorderBrush="#2482C8E8"
+                                        BorderThickness="1">
+
+                                        <StackPanel>
+
+                                            <TextBlock
+                                                Text="GENERAL"
+                                                Foreground="#73AFD2E8"
+                                                FontSize="10"
+                                                FontWeight="Bold"/>
+
+                                            <Grid
+                                                Margin="0,20,0,0">
+
+                                                <StackPanel>
+
+                                                    <TextBlock
+                                                        Text="Start with Minecraft"
+                                                        FontSize="13"
+                                                        FontWeight="Bold"/>
+
+                                                    <TextBlock
+                                                        Text="Automatically prepare Minecraft when Finland Client starts."
+                                                        Margin="0,5,0,0"
+                                                        Foreground="#69A9C8DF"
+                                                        FontSize="10"/>
+
+                                                </StackPanel>
+
+                                                <CheckBox
+                                                    x:Name="StartupToggle"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"/>
+
+                                            </Grid>
+
+                                            <Grid
+                                                Margin="0,22,0,0">
+
+                                                <StackPanel>
+
+                                                    <TextBlock
+                                                        Text="Snow Effects"
+                                                        FontSize="13"
+                                                        FontWeight="Bold"/>
+
+                                                    <TextBlock
+                                                        Text="Show the animated snow in the background."
+                                                        Margin="0,5,0,0"
+                                                        Foreground="#69A9C8DF"
+                                                        FontSize="10"/>
+
+                                                </StackPanel>
+
+                                                <CheckBox
+                                                    x:Name="SnowToggle"
+                                                    IsChecked="True"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"/>
+
+                                            </Grid>
+
+                                            <Grid
+                                                Margin="0,22,0,0">
+
+                                                <StackPanel>
+
+                                                    <TextBlock
+                                                        Text="Finland Background"
+                                                        FontSize="13"
+                                                        FontWeight="Bold"/>
+
+                                                    <TextBlock
+                                                        Text="Display the Finland themed background."
+                                                        Margin="0,5,0,0"
+                                                        Foreground="#69A9C8DF"
+                                                        FontSize="10"/>
+
+                                                </StackPanel>
+
+                                                <CheckBox
+                                                    x:Name="BackgroundToggle"
+                                                    IsChecked="True"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"/>
+
+                                            </Grid>
+
+                                        </StackPanel>
+
+                                    </Border>
+
+                                    <!-- MINECRAFT -->
+
+                                    <Border
+                                        Margin="0,24,0,0"
+                                        Padding="22"
+                                        CornerRadius="18"
+                                        Background="#5708273E"
+                                        BorderBrush="#2482C8E8"
+                                        BorderThickness="1">
+
+                                        <Grid>
+
+                                            <StackPanel>
+
+                                                <TextBlock
+                                                    Text="MINECRAFT"
+                                                    Foreground="#73AFD2E8"
+                                                    FontSize="10"
+                                                    FontWeight="Bold"/>
+
+                                                <TextBlock
+                                                    Text="Default Version"
+                                                    Margin="0,20,0,0"
+                                                    FontSize="13"
+                                                    FontWeight="Bold"/>
+
+                                                <TextBlock
+                                                    Text="Minecraft version used when launching."
+                                                    Margin="0,5,0,0"
+                                                    Foreground="#69A9C8DF"
+                                                    FontSize="10"/>
+
+                                            </StackPanel>
+
+                                            <ComboBox
+                                                x:Name="SettingsVersion"
+                                                Width="140"
+                                                Height="40"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                SelectedIndex="0"
+                                                SelectionChanged="SettingsVersion_SelectionChanged"
+                                                Style="{StaticResource VersionComboBox}">
+
+                                                <ComboBoxItem
+                                                    Content="1.21.11"/>
+
+                                                <ComboBoxItem
+                                                    Content="1.26.2"/>
+
+                                            </ComboBox>
+
+                                        </Grid>
+
+                                    </Border>
+
+                                </StackPanel>
+
+                            </ScrollViewer>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- ================================================= -->
+                    <!-- LOGIN -->
+                    <!-- ================================================= -->
+
+                    <Grid
+                        x:Name="LoginPage"
+                        Visibility="Collapsed">
+
+                        <Border
+                            Width="500"
+                            Padding="40"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            CornerRadius="24"
+                            Background="#C0051C32"
+                            BorderBrush="#2A8CD2EF"
+                            BorderThickness="1">
+
+                            <StackPanel>
+
+                                <TextBlock
+                                    Text="FINLAND CLIENT"
+                                    Foreground="#73AFD2E8"
+                                    FontSize="10"
+                                    FontWeight="Bold"/>
+
+                                <TextBlock
+                                    Text="MICROSOFT LOGIN"
+                                    Margin="0,9,0,8"
+                                    FontSize="36"
+                                    FontWeight="Black"/>
+
+                                <TextBlock
+                                    Text="Sign in with your Microsoft account to access Minecraft."
+                                    Foreground="#73B4D5E8"
+                                    FontSize="12"
+                                    TextWrapping="Wrap"/>
+
+                                <Border
+                                    Margin="0,30,0,0"
+                                    Padding="22"
+                                    CornerRadius="18"
+                                    Background="#5708273E"
+                                    BorderBrush="#2482C8E8"
+                                    BorderThickness="1">
+
+                                    <StackPanel>
+
+                                        <TextBlock
+                                            Text="MICROSOFT ACCOUNT"
+                                            Foreground="#73AFD2E8"
+                                            FontSize="10"
+                                            FontWeight="Bold"/>
+
+                                        <TextBlock
+                                            Text="No username or password is entered here."
+                                            Margin="0,10,0,0"
+                                            FontSize="12"
+                                            FontWeight="Bold"/>
+
+                                        <TextBlock
+                                            Text="Finland Client will open Microsoft's authentication window. Enter your Microsoft account there."
+                                            Margin="0,6,0,0"
                                             Foreground="#69A9C8DF"
                                             FontSize="10"
                                             TextWrapping="Wrap"/>
 
                                     </StackPanel>
 
-                                    <!-- SEARCH BOX -->
-                                    <StackPanel
-                                        Grid.Row="1"
-                                        Margin="0,20,0,0">
-
-                                        <TextBox
-                                            x:Name="ModrinthSearchBox"
-                                            Height="48"
-                                            Padding="14,0"
-                                            VerticalContentAlignment="Center"
-                                            Background="#D90A2942"
-                                            Foreground="White"
-                                            BorderBrush="#3A55B9DD"
-                                            BorderThickness="1"
-                                            FontSize="12"
-                                            Text=""
-                                            KeyDown="ModrinthSearchBox_KeyDown"/>
-
-                                        <Button
-                                            x:Name="ModrinthSearchButton"
-                                            Content="SEARCH"
-                                            Height="46"
-                                            Margin="0,10,0,0"
-                                            Style="{StaticResource SecondaryButton}"
-                                            Click="SearchModrinthButton_Click"/>
-
-                                        <ComboBox
-                                            x:Name="ModrinthLoaderFilter"
-                                            Height="42"
-                                            Margin="0,10,0,0"
-                                            SelectedIndex="0"
-                                            Style="{StaticResource GlassComboBox}"
-                                            ItemContainerStyle="{StaticResource GlassComboBoxItem}">
-
-                                            <ComboBoxItem Content="Fabric"/>
-
-                                        </ComboBox>
-
-                                        <ComboBox
-                                            x:Name="ModrinthMinecraftFilter"
-                                            Height="42"
-                                            Margin="0,10,0,0"
-                                            SelectedIndex="0"
-                                            Style="{StaticResource GlassComboBox}"
-                                            ItemContainerStyle="{StaticResource GlassComboBoxItem}">
-
-                                            <ComboBoxItem Content="1.21.11"/>
-                                            <ComboBoxItem Content="1.21.10"/>
-                                            <ComboBoxItem Content="1.21.9"/>
-
-                                        </ComboBox>
-
-                                    </StackPanel>
-
-                                    <!-- STATUS -->
-                                    <Border
-                                        Grid.Row="2"
-                                        Margin="0,20,0,0"
-                                        Padding="14"
-                                        VerticalAlignment="Top"
-                                        CornerRadius="12"
-                                        Background="#4208273E"
-                                        BorderBrush="#1482C8E8"
-                                        BorderThickness="1">
-
-                                        <StackPanel>
-
-                                            <TextBlock
-                                                Text="SEARCH STATUS"
-                                                Foreground="#73AFD2E8"
-                                                FontSize="9"
-                                                FontWeight="Bold"/>
-
-                                            <TextBlock
-                                                x:Name="ModrinthSearchStatus"
-                                                Text="Search Modrinth for mods."
-                                                Margin="0,8,0,0"
-                                                Foreground="#69A9C8DF"
-                                                FontSize="10"
-                                                TextWrapping="Wrap"/>
-
-                                        </StackPanel>
-
-                                    </Border>
-
-                                </Grid>
-
-                            </Border>
-
-                            <!-- RIGHT MODS AREA -->
-                            <Border
-    Grid.Column="1"
-    Padding="16"
-    CornerRadius="18"
-    Background="#4208273E"
-    BorderBrush="#1482C8E8"
-    BorderThickness="1">
-
-                                <Grid>
-
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <!-- Header + buttons -->
-                                        <RowDefinition Height="*"/>
-                                        <!-- Content takes all remaining space -->
-                                    </Grid.RowDefinitions>
-
-                                    <!-- RIGHT HEADER -->
-                                    <Grid
-            Grid.Row="0"
-            Margin="4,0,4,12">
-
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <!-- TITLE -->
-                                        <StackPanel
-                Grid.Column="0"
-                VerticalAlignment="Center">
-
-                                            <TextBlock
-                    Text="MODS"
-                    FontSize="13"
-                    FontWeight="Bold"/>
-
-                                            <TextBlock
-                    Text="Manage your installed mods or search Modrinth."
-                    Margin="0,4,0,0"
-                    Foreground="#69A9C8DF"
-                    FontSize="10"/>
-
-                                        </StackPanel>
-
-                                        <!-- TWO BUTTONS -->
-                                        <StackPanel
-                Grid.Column="1"
-                Orientation="Horizontal"
-                VerticalAlignment="Center">
-
-                                            <RadioButton
-                    x:Name="InstalledModsTab"
-                    Content="INSTALLED MODS"
-                    GroupName="ModsTabs"
-                    IsChecked="True"
-                    Style="{StaticResource ModsTabButton}"
-                    Checked="InstalledModsTab_Checked"/>
-
-                                            <RadioButton
-                    x:Name="SearchModsTab"
-                    Content="SEARCH MODS"
-                    GroupName="ModsTabs"
-                    Style="{StaticResource ModsTabButton}"
-                    Checked="SearchModsTab_Checked"/>
-
-                                        </StackPanel>
-
-                                    </Grid>
-
-                                    <!-- RESULTS CONTENT (now takes all remaining height) -->
-                                    <Grid Grid.Row="1">
-
-                                        <!-- INSTALLED MODS -->
-                                        <Border
-                x:Name="InstalledModsPanel"
-                Visibility="Visible"
-                Padding="18"
-                CornerRadius="14"
-                Background="#4208273E"
-                BorderBrush="#1482C8E8"
-                BorderThickness="1">
-
-                                            <Grid>
-
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto"/>
-                                                    <RowDefinition Height="*"/>
-                                                </Grid.RowDefinitions>
-
-                                                <StackPanel Grid.Row="0">
-                                                    <TextBlock
-                            Text="INSTALLED MODS"
-                            FontSize="15"
-                            FontWeight="Bold"/>
-
-                                                    <TextBlock
-                            Text="These are the mods currently installed in your Minecraft mods folder."
-                            Margin="0,7,0,0"
-                            Foreground="#69A9C8DF"
-                            FontSize="10"
-                            TextWrapping="Wrap"/>
-                                                </StackPanel>
-
-                                                <!-- This ScrollViewer now fills the rest of the space -->
-                                                <ScrollViewer
-                        Grid.Row="1"
-                        Margin="0,18,0,0"
-                        VerticalScrollBarVisibility="Auto"
-                        HorizontalScrollBarVisibility="Disabled">
-
-                                                    <StackPanel x:Name="ModsList"/>
-
-                                                </ScrollViewer>
-
-                                            </Grid>
-
-                                        </Border>
-
-                                        <!-- SEARCH MODS -->
-                                        <Border
-                x:Name="SearchModsPanel"
-                Visibility="Collapsed"
-                Padding="16"
-                CornerRadius="14"
-                Background="#4208273E"
-                BorderBrush="#1482C8E8"
-                BorderThickness="1">
-
-                                            <ScrollViewer
-                    VerticalScrollBarVisibility="Auto"
-                    HorizontalScrollBarVisibility="Disabled">
-
-                                                <StackPanel x:Name="ModrinthSearchList"/>
-
-                                            </ScrollViewer>
-
-                                        </Border>
-
-                                    </Grid>
-
-                                </Grid>
-
-                            </Border>
-                        </Grid>
-
-                    </Grid>
-
-                </Border>
-
-            </Grid>
-
-            <!-- SETTINGS -->
-            <Grid
-                x:Name="SettingsPage"
-                Visibility="Collapsed">
-
-                <Border
-                    Width="900"
-                    Padding="46"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    CornerRadius="26"
-                    Background="#C0051C32"
-                    BorderBrush="#1A8CD2EF"
-                    BorderThickness="1">
-
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-
-                        <StackPanel>
-
-                            <TextBlock
-                                Text="FINLAND CLIENT"
-                                Foreground="#73AFD2E8"
-                                FontSize="10"
-                                FontWeight="Bold"/>
-
-                            <TextBlock
-                                Text="SETTINGS"
-                                Margin="0,9,0,8"
-                                FontSize="42"
-                                FontWeight="Black"/>
-
-                            <TextBlock
-                                Text="Configure your Finland Client experience."
-                                Foreground="#73B4D5E8"
-                                FontSize="13"/>
-
-                            <Border
-                                Margin="0,24,0,0"
-                                Padding="22"
-                                CornerRadius="18"
-                                Background="#5708273E"
-                                BorderBrush="#1482C8E8"
-                                BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <TextBlock
-                                        Text="GENERAL"
-                                        Foreground="#73AFD2E8"
-                                        FontSize="10"
-                                        FontWeight="Bold"/>
-
-                                    <Grid Margin="0,20,0,0">
-
-                                        <StackPanel>
-
-                                            <TextBlock
-                                                Text="Start with Minecraft"
-                                                FontSize="13"
-                                                FontWeight="Bold"/>
-
-                                            <TextBlock
-                                                Text="Automatically prepare Minecraft when Finland Client starts."
-                                                Margin="0,5,0,0"
-                                                Foreground="#69A9C8DF"
-                                                FontSize="10"/>
-
-                                        </StackPanel>
-
-                                        <CheckBox
-                                            x:Name="StartupToggle"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"/>
-
-                                    </Grid>
-
-                                    <Grid Margin="0,22,0,0">
-
-                                        <StackPanel>
-
-                                            <TextBlock
-                                                Text="Snow Effects"
-                                                FontSize="13"
-                                                FontWeight="Bold"/>
-
-                                            <TextBlock
-                                                Text="Show the animated snow in the background."
-                                                Margin="0,5,0,0"
-                                                Foreground="#69A9C8DF"
-                                                FontSize="10"/>
-
-                                        </StackPanel>
-
-                                        <CheckBox
-                                            x:Name="SnowToggle"
-                                            IsChecked="True"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"/>
-
-                                    </Grid>
-
-                                    <Grid Margin="0,22,0,0">
-
-                                        <StackPanel>
-
-                                            <TextBlock
-                                                Text="Finland Background"
-                                                FontSize="13"
-                                                FontWeight="Bold"/>
-
-                                            <TextBlock
-                                                Text="Display the Finland themed background."
-                                                Margin="0,5,0,0"
-                                                Foreground="#69A9C8DF"
-                                                FontSize="10"/>
-
-                                        </StackPanel>
-
-                                        <CheckBox
-                                            x:Name="BackgroundToggle"
-                                            IsChecked="True"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"/>
-
-                                    </Grid>
-
-                                </StackPanel>
-
-                            </Border>
-
-                            <!-- MINECRAFT -->
-                            <Border
-                                Margin="0,24,0,0"
-                                Padding="22"
-                                CornerRadius="18"
-                                Background="#5708273E"
-                                BorderBrush="#1482C8E8"
-                                BorderThickness="1">
-
-                                <Grid>
-
-                                    <StackPanel>
-
-                                        <TextBlock
-                                            Text="MINECRAFT"
-                                            Foreground="#73AFD2E8"
-                                            FontSize="10"
-                                            FontWeight="Bold"/>
-
-                                        <TextBlock
-                                            Text="Default Version"
-                                            Margin="0,20,0,0"
-                                            FontSize="13"
-                                            FontWeight="Bold"/>
-
-                                        <TextBlock
-                                            Text="Minecraft version used when launching."
-                                            Margin="0,5,0,0"
-                                            Foreground="#69A9C8DF"
-                                            FontSize="10"/>
-
-                                    </StackPanel>
-
-                                    <ComboBox
-                                        x:Name="SettingsVersion"
-                                        Width="120"
-                                        HorizontalAlignment="Right"
-                                        VerticalAlignment="Center"
-                                        SelectedIndex="0">
-
-                                        <ComboBoxItem Content="1.21.11"/>
-                                        <ComboBoxItem Content="1.21.10"/>
-                                        <ComboBoxItem Content="1.21.9"/>
-
-                                    </ComboBox>
-
-                                </Grid>
-
-                            </Border>
-
-                        </StackPanel>
-
-                    </ScrollViewer>
-
-                </Border>
-
-            </Grid>
-
-            <!-- LOGIN -->
-            <Grid
-                x:Name="LoginPage"
-                Visibility="Collapsed">
-
-                <Border
-                    Width="500"
-                    Padding="40"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    CornerRadius="24"
-                    Background="#C0051C32"
-                    BorderBrush="#1A8CD2EF"
-                    BorderThickness="1">
-
-                    <StackPanel>
-
-                        <TextBlock
-                            Text="FINLAND CLIENT"
-                            Foreground="#73AFD2E8"
-                            FontSize="10"
-                            FontWeight="Bold"/>
-
-                        <TextBlock
-                            Text="MICROSOFT LOGIN"
-                            Margin="0,9,0,8"
-                            FontSize="38"
-                            FontWeight="Black"/>
-
-                        <TextBlock
-                            Text="Sign in with your Microsoft account to access Minecraft."
-                            Foreground="#73B4D5E8"
-                            FontSize="12"
-                            TextWrapping="Wrap"/>
-
-                        <Border
-                            Margin="0,30,0,0"
-                            Padding="22"
-                            CornerRadius="18"
-                            Background="#5708273E"
-                            BorderBrush="#1482C8E8"
-                            BorderThickness="1">
-
-                            <StackPanel>
+                                </Border>
+
+                                <Button
+                                    x:Name="LoginButton"
+                                    Content="CONTINUE WITH MICROSOFT"
+                                    Height="58"
+                                    Margin="0,22,0,0"
+                                    Style="{StaticResource PlayButton}"
+                                    Click="LoginButton_Click"/>
 
                                 <TextBlock
-                                    Text="MICROSOFT ACCOUNT"
-                                    Foreground="#73AFD2E8"
-                                    FontSize="10"
+                                    x:Name="LoginStatusTitle"
+                                    Text="Ready to sign in"
+                                    Margin="0,20,0,0"
+                                    HorizontalAlignment="Center"
+                                    FontSize="11"
                                     FontWeight="Bold"/>
 
                                 <TextBlock
-                                    Text="No username or password is entered here."
-                                    Margin="0,10,0,0"
-                                    FontSize="12"
-                                    FontWeight="Bold"/>
-
-                                <TextBlock
-                                    Text="Finland Client will open Microsoft's authentication window. Enter your Microsoft account there."
-                                    Margin="0,6,0,0"
+                                    x:Name="LoginStatusDescription"
+                                    Text="Microsoft will handle your password securely."
+                                    Margin="0,5,0,0"
+                                    HorizontalAlignment="Center"
                                     Foreground="#69A9C8DF"
                                     FontSize="10"
-                                    TextWrapping="Wrap"/>
+                                    TextWrapping="Wrap"
+                                    TextAlignment="Center"/>
+
+                                <Button
+                                    x:Name="BackToHomeButton"
+                                    Content="BACK"
+                                    Width="120"
+                                    Height="40"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,20,0,0"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Click="BackToHomeButton_Click"/>
 
                             </StackPanel>
 
                         </Border>
 
-                        <Button
-                            x:Name="LoginButton"
-                            Content="CONTINUE WITH MICROSOFT"
-                            Height="58"
-                            Margin="0,22,0,0"
-                            Style="{StaticResource PlayButton}"
-                            Click="LoginButton_Click"/>
+                    </Grid>
 
-                        <TextBlock
-                            x:Name="LoginStatusTitle"
-                            Text="Ready to sign in"
-                            Margin="0,20,0,0"
-                            HorizontalAlignment="Center"
-                            FontSize="11"
-                            FontWeight="Bold"/>
-
-                        <TextBlock
-                            x:Name="LoginStatusDescription"
-                            Text="Microsoft will handle your password securely."
-                            Margin="0,5,0,0"
-                            HorizontalAlignment="Center"
-                            Foreground="#69A9C8DF"
-                            FontSize="10"
-                            TextWrapping="Wrap"
-                            TextAlignment="Center"/>
-
-                        <Button
-                            x:Name="BackToHomeButton"
-                            Content="BACK"
-                            Width="120"
-                            Height="40"
-                            HorizontalAlignment="Center"
-                            Margin="0,20,0,0"
-                            Style="{StaticResource SecondaryButton}"
-                            Click="BackToHomeButton_Click"/>
-
-                    </StackPanel>
-
-                </Border>
+                </Grid>
 
             </Grid>
 
