@@ -91,19 +91,44 @@ namespace Finland_Client
 
         private readonly string[] _optimizationProjects =
         {
-            "lithium",
-            "ferrite-core",
-            "immediatelyfast",
-            "entityculling",
-            "moreculling",
-            "modernfix-mvus",
-            "c2me-fabric",
-            "noisiumforked",
-            "krypton",
-            "badoptimizations",
-            "starlight",
-            "vmp-fabric",
-            "fabric-api"
+            
+
+// Rendering
+"immediatelyfast",
+"entityculling",
+"moreculling",
+
+// Game logic / CPU
+"lithium",
+"c2me-fabric",
+"vmp-fabric",
+"badoptimizations",
+"threadtweak",
+
+// Memory
+"ferrite-core",
+"modernfix-mvus",
+
+"World/chunk generation",
+"noisiumforked",
+"starlight",
+
+// Networking
+"krypton",
+
+// Entity optimization
+"entity-stack-rendering",
+"stackcluster-optimizer",
+
+// FPS / miscellaneous
+"bura",
+"stable-fps",
+"dynamic-fps",
+"asyncparticles",
+"debugify",
+"memoryleakfix",
+"fastquit",
+"language-reload"
         };
 
         // ============================================
@@ -573,14 +598,13 @@ namespace Finland_Client
                     string[] allowedUsers =
                     {
                 "Zimmy2",
-                "TomaxMC",
-                "nick1xd",
                 "ReflexMeow_",
+                "TomaxMC",
                 "Magle1407",
                 "Kleerhang3r",
                 "romigkoenkle",
                 "Wafell_",
-                "zappaloe"
+                "Wegenbelasting__",
             };
                    
                     bool authorized =
@@ -1706,22 +1730,359 @@ private void StartFinlandAnimations()
             }
         }
 
-        // ============================================
-        // MODRINTH SEARCH
-        //
-        // This can be called by your XAML search
-        // button once the search controls are added.
-        // ============================================
-
-
         private void AddModrinthSearchCard(
-            ModrinthSearchResult result,
-            string minecraftVersion)
+     ModrinthSearchResult result,
+     string minecraftVersion)
         {
-            // Temporary implementation.
-            // The search result is already being returned correctly.
-            // This card will be replaced with the proper install UI once the build is clean.
-            
+            if (ModrinthSearchList == null)
+                return;
+
+            // ========================================
+            // CARD
+            // ========================================
+
+            Border card =
+                new Border
+                {
+                    Background =
+                        new SolidColorBrush(
+                            Color.FromRgb(
+                                20,
+                                27,
+                                35)),
+
+                    BorderBrush =
+                        new SolidColorBrush(
+                            Color.FromRgb(
+                                45,
+                                65,
+                                82)),
+
+                    BorderThickness =
+                        new Thickness(1),
+
+                    CornerRadius =
+                        new CornerRadius(10),
+
+                    Margin =
+                        new Thickness(
+                            0,
+                            0,
+                            0,
+                            10),
+
+                    Padding =
+                        new Thickness(14)
+                };
+
+            Grid grid =
+                new Grid();
+
+            grid.ColumnDefinitions.Add(
+                new ColumnDefinition
+                {
+                    Width =
+                        new GridLength(64)
+                });
+
+            grid.ColumnDefinitions.Add(
+                new ColumnDefinition
+                {
+                    Width =
+                        new GridLength(
+                            1,
+                            GridUnitType.Star)
+                });
+
+            grid.ColumnDefinitions.Add(
+                new ColumnDefinition
+                {
+                    Width =
+                        new GridLength(100)
+                });
+
+            // ========================================
+            // ICON
+            // ========================================
+
+            Border iconContainer =
+                new Border
+                {
+                    Width = 52,
+                    Height = 52,
+
+                    Background =
+                        new SolidColorBrush(
+                            Color.FromRgb(
+                                28,
+                                37,
+                                47)),
+
+                    CornerRadius =
+                        new CornerRadius(8),
+
+                    HorizontalAlignment =
+                        HorizontalAlignment.Left,
+
+                    VerticalAlignment =
+                        VerticalAlignment.Center
+                };
+
+            Image icon =
+                new Image
+                {
+                    Width = 44,
+                    Height = 44,
+
+                    Stretch =
+                        Stretch.Uniform,
+
+                    HorizontalAlignment =
+                        HorizontalAlignment.Center,
+
+                    VerticalAlignment =
+                        VerticalAlignment.Center
+                };
+
+            if (!string.IsNullOrWhiteSpace(
+                    result.IconUrl))
+            {
+                try
+                {
+                    icon.Source =
+                        new BitmapImage(
+                            new Uri(
+                                result.IconUrl,
+                                UriKind.Absolute));
+                }
+                catch
+                {
+                    // Keep empty icon if loading fails.
+                }
+            }
+
+            iconContainer.Child = icon;
+
+            Grid.SetColumn(
+                iconContainer,
+                0);
+
+            grid.Children.Add(
+                iconContainer);
+
+            // ========================================
+            // INFORMATION
+            // ========================================
+
+            StackPanel info =
+                new StackPanel
+                {
+                    VerticalAlignment =
+                        VerticalAlignment.Center,
+
+                    Margin =
+                        new Thickness(
+                            8,
+                            0,
+                            10,
+                            0)
+                };
+
+            TextBlock title =
+                new TextBlock
+                {
+                    Text =
+                        string.IsNullOrWhiteSpace(
+                            result.Title)
+                            ? result.Slug
+                            : result.Title,
+
+                    Foreground =
+                        Brushes.White,
+
+                    FontSize = 15,
+
+                    FontWeight =
+                        FontWeights.SemiBold,
+
+                    TextTrimming =
+                        TextTrimming.CharacterEllipsis
+                };
+
+            info.Children.Add(title);
+
+            if (!string.IsNullOrWhiteSpace(
+                    result.Description))
+            {
+                TextBlock description =
+                    new TextBlock
+                    {
+                        Text =
+                            result.Description,
+
+                        Foreground =
+                            new SolidColorBrush(
+                                Color.FromRgb(
+                                    155,
+                                    170,
+                                    183)),
+
+                        FontSize = 11,
+
+                        TextWrapping =
+                            TextWrapping.Wrap,
+
+                        TextTrimming =
+                            TextTrimming.CharacterEllipsis,
+
+                        MaxHeight = 32,
+
+                        Margin =
+                            new Thickness(
+                                0,
+                                4,
+                                0,
+                                0)
+                    };
+
+                info.Children.Add(
+                    description);
+            }
+
+            TextBlock downloads =
+                new TextBlock
+                {
+                    Text =
+                        $"{result.Downloads:N0} downloads",
+
+                    Foreground =
+                        new SolidColorBrush(
+                            Color.FromRgb(
+                                115,
+                                180,
+                                213)),
+
+                    FontSize = 10,
+
+                    Margin =
+                        new Thickness(
+                            0,
+                            5,
+                            0,
+                            0)
+                };
+
+            info.Children.Add(
+                downloads);
+
+            Grid.SetColumn(
+                info,
+                1);
+
+            grid.Children.Add(
+                info);
+
+            // ========================================
+            // INSTALL BUTTON
+            // ========================================
+
+            Button installButton =
+                new Button
+                {
+                    Content = "Install",
+
+                    Width = 88,
+                    Height = 34,
+
+                    HorizontalAlignment =
+                        HorizontalAlignment.Right,
+
+                    VerticalAlignment =
+                        VerticalAlignment.Center,
+
+                    Background =
+                        new SolidColorBrush(
+                            Color.FromRgb(
+                                50,
+                                120,
+                                160)),
+
+                    Foreground =
+                        Brushes.White,
+
+                    BorderThickness =
+                        new Thickness(0),
+
+                    FontSize = 12,
+
+                    FontWeight =
+                        FontWeights.SemiBold,
+
+                    Cursor =
+                        Cursors.Hand,
+
+                    Tag = result
+                };
+
+            installButton.Click +=
+                async (sender, e) =>
+                {
+                    if (sender is not Button button ||
+                        button.Tag is not ModrinthSearchResult mod)
+                    {
+                        return;
+                    }
+
+                    button.IsEnabled = false;
+                    button.Content = "Installing...";
+
+                    try
+                    {
+                        string modsFolder =
+                            _profileManager.GetModsFolder(
+                                _selectedProfile);
+
+                        await _modrinthService.InstallModAsync(
+                            mod.ProjectId,
+                            modsFolder,
+                            minecraftVersion);
+
+                        button.Content = "Installed";
+
+                        await RefreshModsPageAsync();
+                    }
+                    catch (Exception ex)
+                    {
+                        button.Content = "Install";
+
+                        MessageBox.Show(
+                            "Could not install this mod.\n\n"
+                            + ex.Message,
+                            "Modrinth",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+                    }
+                    finally
+                    {
+                        button.IsEnabled = true;
+                    }
+                };
+
+            Grid.SetColumn(
+                installButton,
+                2);
+
+            grid.Children.Add(
+                installButton);
+
+            // ========================================
+            // FINISH CARD
+            // ========================================
+
+            card.Child = grid;
+
+            ModrinthSearchList.Children.Add(
+                card);
         }
 
         private async Task<List<ModrinthSearchResult>>
@@ -2062,34 +2423,34 @@ private void StartFinlandAnimations()
                 new GridLength(220)
         });
 
-    // ========================================
-    // MOD ICON
-    // ========================================
+            // ========================================
+            // MOD ICON
+            // ========================================
 
-    Image modIcon =
-        new Image
-        {
-            Width = 56,
-            Height = 56,
+            Image modIcon =
+            new Image
+            {
+                Width = 56,
+                Height = 56,
 
-            Stretch =
-                Stretch.UniformToFill,
+                Stretch =
+                    Stretch.Uniform,
 
-            VerticalAlignment =
-                VerticalAlignment.Center,
+                VerticalAlignment =
+                    VerticalAlignment.Center,
 
-            HorizontalAlignment =
-                HorizontalAlignment.Center,
+                HorizontalAlignment =
+                    HorizontalAlignment.Center,
 
-            Margin =
-                new Thickness(
-                    0,
-                    0,
-                    14,
-                    0)
-        };
+                Margin =
+                    new Thickness(
+                        0,
+                        0,
+                        14,
+                        0)
+            };
 
-    Grid.SetColumn(
+            Grid.SetColumn(
         modIcon,
         0);
 
@@ -2391,15 +2752,10 @@ private void StartFinlandAnimations()
         card);
         }
 
-// ============================================
-// LOAD INSTALLED MOD ICON
-// ============================================
-
-
-private async Task LoadInstalledModIconAsync(
-    string projectSlug,
-    string displayName,
-    Image modIcon)
+        private async Task LoadInstalledModIconAsync(
+            string projectSlug,
+            string displayName,
+            Image modIcon)
         {
             try
             {
@@ -2412,8 +2768,13 @@ private async Task LoadInstalledModIconAsync(
                     "https://api.modrinth.com/v2/project/"
                     + Uri.EscapeDataString(projectSlug);
 
+                using HttpResponseMessage response =
+                    await _httpClient.GetAsync(url);
+
+                response.EnsureSuccessStatusCode();
+
                 string json =
-                    await _httpClient.GetStringAsync(url);
+                    await response.Content.ReadAsStringAsync();
 
                 using JsonDocument document =
                     JsonDocument.Parse(json);
@@ -2425,6 +2786,10 @@ private async Task LoadInstalledModIconAsync(
                         "icon_url",
                         out JsonElement iconElement))
                 {
+                    Debug.WriteLine(
+                        "No icon_url found for "
+                        + displayName);
+
                     return;
                 }
 
@@ -2436,19 +2801,20 @@ private async Task LoadInstalledModIconAsync(
                     return;
                 }
 
-                using HttpResponseMessage response =
+                using HttpResponseMessage iconResponse =
                     await _httpClient.GetAsync(iconUrl);
 
-                response.EnsureSuccessStatusCode();
+                iconResponse.EnsureSuccessStatusCode();
 
                 byte[] imageBytes =
-                    await response.Content.ReadAsByteArrayAsync();
-
-                using MemoryStream stream =
-                    new MemoryStream(imageBytes);
+                    await iconResponse.Content
+                        .ReadAsByteArrayAsync();
 
                 BitmapImage bitmap =
                     new BitmapImage();
+
+                using MemoryStream stream =
+                    new MemoryStream(imageBytes);
 
                 bitmap.BeginInit();
 
@@ -2478,15 +2844,15 @@ private async Task LoadInstalledModIconAsync(
         }
 
 
-// ============================================
-// ENABLE / DISABLE MOD
-// ============================================
+        // ============================================
+        // ENABLE / DISABLE MOD
+        // ============================================
 
 
 
-// ============================================
-// REMOVE MOD
-// ============================================
+        // ============================================
+        // REMOVE MOD
+        // ============================================
 
 
 

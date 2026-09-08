@@ -10,15 +10,33 @@ namespace Finland_Client
     public static class MinecraftPerformance
     {
         // ============================================================
-        // FINLAND CLIENT MAXIMUM-FPS PERFORMANCE SYSTEM
+        // NOVA CLIENT - MAX FPS PERFORMANCE SYSTEM
         // ============================================================
 
+        private const int DefaultRenderDistance = 8;
+        private const int DefaultSimulationDistance = 5;
+
         // ============================================================
-        // APPLY MINECRAFT PERFORMANCE SETTINGS
+        // APPLY MAXIMUM FPS SETTINGS
         // ============================================================
 
         public static void ApplySettings(
             string profileFolder)
+        {
+            ApplySettings(
+                profileFolder,
+                DefaultRenderDistance,
+                DefaultSimulationDistance);
+        }
+
+        // ============================================================
+        // APPLY CUSTOM PERFORMANCE SETTINGS
+        // ============================================================
+
+        public static void ApplySettings(
+            string profileFolder,
+            int renderDistance,
+            int simulationDistance)
         {
             try
             {
@@ -35,35 +53,87 @@ namespace Finland_Client
                 Dictionary<string, string> settings =
                     LoadOptions(optionsPath);
 
+                // ----------------------------------------------------
+                // SANITIZE VALUES
+                // ----------------------------------------------------
+
+                renderDistance =
+                    Math.Clamp(
+                        renderDistance,
+                        2,
+                        32);
+
+                simulationDistance =
+                    Math.Clamp(
+                        simulationDistance,
+                        2,
+                        32);
+
                 // ====================================================
                 // GRAPHICS
                 // ====================================================
 
-                settings["graphics"] = "fast";
+                settings["graphics"] =
+                    "fast";
 
-                settings["renderDistance"] = "8";
+                settings["renderDistance"] =
+                    renderDistance.ToString();
 
-                settings["simulationDistance"] = "5";
+                settings["simulationDistance"] =
+                    simulationDistance.ToString();
 
-                settings["clouds"] = "false";
+                settings["clouds"] =
+                    "false";
 
-                settings["particles"] = "minimal";
+                settings["particles"] =
+                    "minimal";
 
-                settings["entityShadows"] = "false";
+                settings["entityShadows"] =
+                    "false";
 
-                settings["biomeBlendRadius"] = "0";
+                settings["biomeBlendRadius"] =
+                    "0";
 
-                settings["entityDistanceScaling"] = "0.50";
+                settings["entityDistanceScaling"] =
+                    "0.50";
 
-                settings["mipmapLevels"] = "0";
+                settings["mipmapLevels"] =
+                    "0";
+
+                settings["ao"] =
+                    "false";
 
                 // ====================================================
                 // FPS
                 // ====================================================
 
-                settings["enableVsync"] = "false";
+                settings["enableVsync"] =
+                    "false";
 
-                settings["maxFps"] = "0";
+                settings["maxFps"] =
+                    "0";
+
+                // ====================================================
+                // OTHER PERFORMANCE SETTINGS
+                // ====================================================
+
+                settings["distortionEffectScale"] =
+                    "0.0";
+
+                settings["fovEffectScale"] =
+                    "0.0";
+
+                settings["screenEffectScale"] =
+                    "0.0";
+
+                settings["darknessEffectScale"] =
+                    "0.0";
+
+                settings["glintSpeed"] =
+                    "0.5";
+
+                settings["glintStrength"] =
+                    "0.75";
 
                 // ====================================================
                 // SAVE
@@ -74,12 +144,45 @@ namespace Finland_Client
                     settings);
 
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Maximum-FPS settings applied.");
+                    "NOVA CLIENT: Maximum FPS settings applied.");
+
+                Debug.WriteLine(
+                    "NOVA CLIENT: Render Distance = "
+                    + renderDistance);
+
+                Debug.WriteLine(
+                    "NOVA CLIENT: Simulation Distance = "
+                    + simulationDistance);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Performance settings failed: "
+                    "NOVA CLIENT: Performance settings failed: "
+                    + ex);
+            }
+        }
+
+        // ============================================================
+        // APPLY ULTRA FPS PROFILE
+        // ============================================================
+
+        public static void ApplyUltraFpsSettings(
+            string profileFolder)
+        {
+            try
+            {
+                ApplySettings(
+                    profileFolder,
+                    6,
+                    4);
+
+                Debug.WriteLine(
+                    "NOVA CLIENT: ULTRA FPS profile applied.");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(
+                    "NOVA CLIENT: Ultra FPS settings failed: "
                     + ex);
             }
         }
@@ -120,13 +223,14 @@ namespace Finland_Client
                         line.Substring(
                             separator + 1);
 
-                    settings[key] = value;
+                    settings[key] =
+                        value;
                 }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Could not load options.txt: "
+                    "NOVA CLIENT: Could not load options.txt: "
                     + ex);
             }
 
@@ -151,9 +255,9 @@ namespace Finland_Client
                     in settings)
                 {
                     output.Add(
-                        setting.Key +
-                        ":" +
-                        setting.Value);
+                        setting.Key
+                        + ":"
+                        + setting.Value);
                 }
 
                 File.WriteAllLines(
@@ -163,7 +267,7 @@ namespace Finland_Client
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Could not save options.txt: "
+                    "NOVA CLIENT: Could not save options.txt: "
                     + ex);
             }
         }
@@ -179,66 +283,64 @@ namespace Finland_Client
         {
             try
             {
-                MEMORYSTATUSEX memoryStatus =
-                    new MEMORYSTATUSEX();
+                long totalRam =
+                    GetTotalSystemMemoryMb();
 
-                memoryStatus.dwLength =
-                    (uint)Marshal.SizeOf<
-                        MEMORYSTATUSEX>();
+                long availableRam =
+                    GetAvailableSystemMemoryMb();
 
-                if (GlobalMemoryStatusEx(
-                    ref memoryStatus))
+                if (totalRam <= 0)
                 {
-                    ulong totalRamMb =
-                        memoryStatus.ullTotalPhys /
-                        (1024UL * 1024UL);
+                    return (
+                        3072,
+                        6144);
+                }
 
-                    // =================================================
-                    // 8 GB OR LESS
-                    // =================================================
+                // ====================================================
+                // 4-8 GB SYSTEM
+                // ====================================================
 
-                    if (totalRamMb <= 8192)
-                    {
-                        return (
-                            2048,
-                            4096);
-                    }
+                if (totalRam <= 8192)
+                {
+                    return (
+                        2048,
+                        4096);
+                }
 
-                    // =================================================
-                    // 12-16 GB
-                    // =================================================
+                // ====================================================
+                // 12-16 GB SYSTEM
+                // ====================================================
 
-                    if (totalRamMb <= 16384)
-                    {
-                        return (
-                            3072,
-                            6144);
-                    }
+                if (totalRam <= 16384)
+                {
+                    return (
+                        3072,
+                        6144);
+                }
 
-                    // =================================================
-                    // 24 GB
-                    // =================================================
+                // ====================================================
+                // 24 GB SYSTEM
+                // ====================================================
 
-                    if (totalRamMb <= 24576)
-                    {
-                        return (
-                            4096,
-                            8192);
-                    }
-
-                    // =================================================
-                    // 32 GB+
-                    // =================================================
-
+                if (totalRam <= 24576)
+                {
                     return (
                         4096,
                         8192);
                 }
+
+                // ====================================================
+                // 32 GB+
+                // ====================================================
+
+                return (
+                    4096,
+                    8192);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: RAM detection failed: "
+                    "NOVA CLIENT: RAM detection failed: "
                     + ex);
             }
 
@@ -260,6 +362,65 @@ namespace Finland_Client
         }
 
         // ============================================================
+        // GET RECOMMENDED MAX RAM
+        // ============================================================
+
+        public static int GetRecommendedMaximumRamMb()
+        {
+            try
+            {
+                long totalRam =
+                    GetTotalSystemMemoryMb();
+
+                long availableRam =
+                    GetAvailableSystemMemoryMb();
+
+                if (totalRam <= 8192)
+                    return 4096;
+
+                if (totalRam <= 16384)
+                    return 6144;
+
+                if (totalRam <= 24576)
+                    return 8192;
+
+                // Don't unnecessarily give Minecraft
+                // enormous amounts of memory.
+
+                return 8192;
+            }
+            catch
+            {
+                return 6144;
+            }
+        }
+
+        // ============================================================
+        // GET RECOMMENDED MIN RAM
+        // ============================================================
+
+        public static int GetRecommendedMinimumRamMb()
+        {
+            try
+            {
+                long totalRam =
+                    GetTotalSystemMemoryMb();
+
+                if (totalRam <= 8192)
+                    return 2048;
+
+                if (totalRam <= 16384)
+                    return 3072;
+
+                return 4096;
+            }
+            catch
+            {
+                return 3072;
+            }
+        }
+
+        // ============================================================
         // OPTIMIZED JVM ARGUMENTS
         // ============================================================
 
@@ -275,7 +436,7 @@ namespace Finland_Client
                     "-XX:+UseG1GC"),
 
                 // ====================================================
-                // TARGET SHORT GC PAUSES
+                // KEEP GC PAUSES REASONABLE
                 // ====================================================
 
                 MArgument.FromCommandLine(
@@ -289,18 +450,25 @@ namespace Finland_Client
                     "-XX:+ParallelRefProcEnabled"),
 
                 // ====================================================
-                // RESERVE HEAP SPACE FOR G1
+                // G1 RESERVE SPACE
                 // ====================================================
 
                 MArgument.FromCommandLine(
                     "-XX:G1ReservePercent=20"),
 
                 // ====================================================
-                // G1 REGION SIZE
+                // DYNAMIC GC THREADS
                 // ====================================================
 
                 MArgument.FromCommandLine(
-                    "-XX:G1HeapRegionSize=16M"),
+                    "-XX:+UseDynamicNumberOfGCThreads"),
+
+                // ====================================================
+                // DISABLE EXPLICIT FULL GC REQUESTS
+                // ====================================================
+
+                MArgument.FromCommandLine(
+                    "-XX:+DisableExplicitGC"),
 
                 // ====================================================
                 // STRING DEDUPLICATION
@@ -310,29 +478,33 @@ namespace Finland_Client
                     "-XX:+UseStringDeduplication"),
 
                 // ====================================================
-                // DON'T FORCE FULL GC FROM EXPLICIT GC REQUESTS
+                // CLASS DATA SHARING
                 // ====================================================
+
+                MArgument.FromCommandLine(
+                    "-Xshare:auto")
+            };
+        }
+
+        // ============================================================
+        // OPTIMIZED JVM ARGUMENTS - LIGHT MODE
+        // ============================================================
+
+        public static MArgument[] GetLightJvmArguments()
+        {
+            return new[]
+            {
+                MArgument.FromCommandLine(
+                    "-XX:+UseG1GC"),
+
+                MArgument.FromCommandLine(
+                    "-XX:MaxGCPauseMillis=50"),
+
+                MArgument.FromCommandLine(
+                    "-XX:+ParallelRefProcEnabled"),
 
                 MArgument.FromCommandLine(
                     "-XX:+DisableExplicitGC"),
-
-                // ====================================================
-                // PARALLEL GC THREADS
-                // ====================================================
-
-                MArgument.FromCommandLine(
-                    "-XX:+UseDynamicNumberOfGCThreads"),
-
-                // ====================================================
-                // G1 CONCURRENT REFINEMENT
-                // ====================================================
-
-                MArgument.FromCommandLine(
-                    "-XX:G1RSetUpdatingPauseTimePercent=5"),
-
-                // ====================================================
-                // ENABLE CLASS DATA SHARING
-                // ====================================================
 
                 MArgument.FromCommandLine(
                     "-Xshare:auto")
@@ -355,32 +527,33 @@ namespace Finland_Client
                     return;
 
                 // ====================================================
-                // HIGH PRIORITY
+                // PROCESS PRIORITY
                 // ====================================================
                 //
-                // High is intentionally used instead of Realtime.
+                // AboveNormal is intentionally used.
                 //
-                // Realtime can make Windows itself unresponsive.
+                // High priority can interfere with Windows,
+                // audio, networking and other applications.
                 //
                 // ====================================================
 
                 try
                 {
                     process.PriorityClass =
-                        ProcessPriorityClass.High;
+                        ProcessPriorityClass.AboveNormal;
 
                     Debug.WriteLine(
-                        "FINLAND CLIENT: Minecraft process priority = HIGH.");
+                        "NOVA CLIENT: Minecraft process priority = ABOVE NORMAL.");
                 }
                 catch (Exception ex)
                 {
                     Debug.WriteLine(
-                        "FINLAND CLIENT: Could not set HIGH priority: "
+                        "NOVA CLIENT: Could not set process priority: "
                         + ex.Message);
                 }
 
                 // ====================================================
-                // PROCESS MEMORY INFORMATION
+                // REFRESH PROCESS INFORMATION
                 // ====================================================
 
                 try
@@ -388,7 +561,7 @@ namespace Finland_Client
                     process.Refresh();
 
                     Debug.WriteLine(
-                        "FINLAND CLIENT: Minecraft process optimized.");
+                        "NOVA CLIENT: Minecraft process optimized.");
                 }
                 catch
                 {
@@ -397,7 +570,7 @@ namespace Finland_Client
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Process optimization failed: "
+                    "NOVA CLIENT: Process optimization failed: "
                     + ex);
             }
         }
@@ -422,7 +595,7 @@ namespace Finland_Client
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Safe process optimization failed: "
+                    "NOVA CLIENT: Safe process optimization failed: "
                     + ex);
             }
         }
@@ -446,14 +619,14 @@ namespace Finland_Client
                     ref memoryStatus))
                 {
                     return (long)(
-                        memoryStatus.ullAvailPhys /
-                        (1024UL * 1024UL));
+                        memoryStatus.ullAvailPhys
+                        / (1024UL * 1024UL));
                 }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Could not read available memory: "
+                    "NOVA CLIENT: Could not read available memory: "
                     + ex);
             }
 
@@ -479,14 +652,14 @@ namespace Finland_Client
                     ref memoryStatus))
                 {
                     return (long)(
-                        memoryStatus.ullTotalPhys /
-                        (1024UL * 1024UL));
+                        memoryStatus.ullTotalPhys
+                        / (1024UL * 1024UL));
                 }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "FINLAND CLIENT: Could not read total memory: "
+                    "NOVA CLIENT: Could not read total memory: "
                     + ex);
             }
 
@@ -494,7 +667,7 @@ namespace Finland_Client
         }
 
         // ============================================================
-        // CHECK IF SYSTEM HAS ENOUGH MEMORY
+        // CHECK AVAILABLE MEMORY
         // ============================================================
 
         public static bool HasEnoughMemoryForMinecraft()
@@ -504,7 +677,7 @@ namespace Finland_Client
                 long available =
                     GetAvailableSystemMemoryMb();
 
-                // Keep a reasonable amount of RAM available
+                // Keep at least 2 GB available
                 // for Windows and background applications.
 
                 return available >= 2048;
@@ -516,30 +689,154 @@ namespace Finland_Client
         }
 
         // ============================================================
-        // GET RECOMMENDED MAXIMUM RAM
+        // GET MEMORY LOAD %
         // ============================================================
 
-        public static int GetRecommendedMaximumRamMb()
+        public static int GetSystemMemoryLoad()
         {
             try
             {
-                long totalRam =
-                    GetTotalSystemMemoryMb();
+                MEMORYSTATUSEX memoryStatus =
+                    new MEMORYSTATUSEX();
 
-                if (totalRam <= 8192)
-                    return 4096;
+                memoryStatus.dwLength =
+                    (uint)Marshal.SizeOf<
+                        MEMORYSTATUSEX>();
 
-                if (totalRam <= 16384)
-                    return 6144;
-
-                if (totalRam <= 24576)
-                    return 8192;
-
-                return 8192;
+                if (GlobalMemoryStatusEx(
+                    ref memoryStatus))
+                {
+                    return (int)
+                        memoryStatus.dwMemoryLoad;
+                }
             }
             catch
             {
-                return 6144;
+            }
+
+            return 0;
+        }
+
+        // ============================================================
+        // GET CPU COUNT
+        // ============================================================
+
+        public static int GetProcessorCount()
+        {
+            try
+            {
+                return Environment.ProcessorCount;
+            }
+            catch
+            {
+                return 1;
+            }
+        }
+
+        // ============================================================
+        // DETECT WHETHER SYSTEM IS LOW-END
+        // ============================================================
+
+        public static bool IsLowMemorySystem()
+        {
+            try
+            {
+                return GetTotalSystemMemoryMb() <= 8192;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // ============================================================
+        // DETECT WHETHER SYSTEM IS HIGH-END
+        // ============================================================
+
+        public static bool IsHighEndSystem()
+        {
+            try
+            {
+                long ram =
+                    GetTotalSystemMemoryMb();
+
+                int cpu =
+                    GetProcessorCount();
+
+                return
+                    ram >= 16384 &&
+                    cpu >= 8;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // ============================================================
+        // GET PERFORMANCE PROFILE
+        // ============================================================
+
+        public static string GetRecommendedProfile()
+        {
+            try
+            {
+                if (IsLowMemorySystem())
+                    return "ULTRA_FPS";
+
+                if (IsHighEndSystem())
+                    return "BALANCED_HIGH_FPS";
+
+                return "MAX_FPS";
+            }
+            catch
+            {
+                return "MAX_FPS";
+            }
+        }
+
+        // ============================================================
+        // APPLY AUTOMATIC PERFORMANCE PROFILE
+        // ============================================================
+
+        public static void ApplyAutomaticSettings(
+            string profileFolder)
+        {
+            try
+            {
+                string profile =
+                    GetRecommendedProfile();
+
+                if (profile ==
+                    "ULTRA_FPS")
+                {
+                    ApplyUltraFpsSettings(
+                        profileFolder);
+
+                    return;
+                }
+
+                if (profile ==
+                    "BALANCED_HIGH_FPS")
+                {
+                    ApplySettings(
+                        profileFolder,
+                        10,
+                        6);
+
+                    return;
+                }
+
+                ApplySettings(
+                    profileFolder,
+                    8,
+                    5);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(
+                    "NOVA CLIENT: Automatic performance profile failed: "
+                    + ex);
             }
         }
 
